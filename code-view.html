@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Universal Live Studio - Any Code View</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Arial, sans-serif; }
+    body { background: #0f172a; color: #e2e8f0; min-height: 100vh; display: flex; flex-direction: column; }
+
+    .top-tools-nav { display: flex; gap: 6px; padding: 6px 16px; background: #090d16; border-bottom: 1px solid #334155; align-items: center; overflow-x: auto; scrollbar-width: none; }
+    .top-tools-nav::-webkit-scrollbar { display: none; }
+    .tool-link { text-decoration: none; padding: 5px 11px; border-radius: 6px; font-size: 12px; font-weight: 600; color: #cbd5e1; background: #1e293b; border: 1px solid #334155; white-space: nowrap; }
+    .tool-link.active { background: #0284c7; color: #ffffff; border-color: #38bdf8; }
+
+    header { background: #1e293b; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; border-bottom: 1px solid #334155; }
+    .brand { font-weight: 700; font-size: 16px; color: #38bdf8; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    select, button { padding: 7px 11px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 13px; cursor: pointer; }
+    button:hover, select:hover { border-color: #38bdf8; }
+    button.primary { background: #0284c7; border-color: #0284c7; font-weight: 600; }
+    button.primary:hover { background: #0369a1; }
+    button.download { background: #16a34a; border-color: #16a34a; font-weight: 600; }
+    button.download:hover { background: #15803d; }
+
+    .workspace { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; flex: 1; }
+    @media (max-width: 820px) { .workspace { grid-template-columns: 1fr; } }
+
+    .panel { background: #1e293b; border: 1px solid #334155; border-radius: 8px; display: flex; flex-direction: column; overflow: hidden; min-height: 360px; }
+    .panel-header { background: #0f172a; padding: 8px 12px; font-size: 12px; color: #94a3b8; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
+    textarea#codeInput { flex: 1; width: 100%; background: #0b1120; color: #f1f5f9; border: none; padding: 12px; font-family: "Courier New", Consolas, monospace; font-size: 13px; line-height: 1.5; resize: none; outline: none; }
+    .view-area { flex: 1; position: relative; background: #ffffff; color: #0f172a; overflow: auto; }
+    iframe#liveFrame { width: 100%; height: 100%; min-height: 320px; border: none; display: block; }
+    pre#codeOutput { background: #0b1120; color: #a5f3fc; padding: 12px; height: 100%; min-height: 320px; overflow: auto; font-family: "Courier New", Consolas, monospace; font-size: 13px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .status { padding: 8px 16px; font-size: 12px; background: #0b1120; color: #94a3b8; border-top: 1px solid #1e293b; }
+  </style>
+</head>
+<body>
+  <nav class="top-tools-nav">
+    <a class="tool-link" href="index.html">⚡ Tool 1: Live + GitHub + AI</a>
+    <a class="tool-link active" href="code-view.html">🖥 Tool 2: Code View</a>
+    <a class="tool-link" href="studio-v2.html">🚀 Tool 3: Studio v2</a>
+  </nav>
+
+  <header>
+    <div class="brand">Live Studio — Universal Code Open</div>
+    <div class="toolbar">
+      <select id="langSelect">
+        <option value="auto">Auto Detect</option>
+        <option value="html">HTML / CSS / JS (Live UI)</option>
+        <option value="python">Python (Code View)</option>
+        <option value="javascript">JavaScript (Code View)</option>
+        <option value="php">PHP (Code View)</option>
+        <option value="sql">SQL (Code View)</option>
+        <option value="bash">Bash / Shell (Code View)</option>
+        <option value="other">Any Other Code / Text</option>
+      </select>
+      <button class="primary" id="openBtn">Open / Render</button>
+      <button class="download" id="downloadBtn">Download index.html</button>
+      <button id="copyBtn">Copy Code</button>
+      <button id="clearBtn">Clear</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="panel">
+      <div class="panel-header">
+        <span>SOURCE / ANY CODE</span>
+        <span id="lineCount">0 lines</span>
+      </div>
+      <textarea id="codeInput" placeholder="Yahan kisi bhi zaban ka code paste ya likhein (HTML, Python, JS, PHP, SQL, etc.)..."></textarea>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <span id="viewLabel">LIVE VIEW</span>
+        <span id="modeBadge">READY</span>
+      </div>
+      <div class="view-area">
+        <iframe id="liveFrame" sandbox="allow-scripts allow-modals"></iframe>
+        <pre id="codeOutput" style="display:none;"></pre>
+      </div>
+    </section>
+  </main>
+
+  <div class="status" id="statusBar">
+    Tip: "Download index.html" button se aap editor ka code direct file ke tor par download kar sakte hain.
+  </div>
+
+  <script id="attached-code" type="text/plain">
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f8fafc; }
+    .card { background: #fff; padding: 16px; border-radius: 8px; border: 1px solid #cbd5e1; }
+    button { padding: 8px 14px; background: #0284c7; color: #fff; border: 0; border-radius: 5px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h3>Live Preview Ready</h3>
+    <p>Koi bhi code yahan paste karein ya language select kar ke open karein.</p>
+    <button onclick="document.getElementById('out').textContent = 'Test OK: ' + new Date().toLocaleTimeString()">Run Test</button>
+    <p id="out"></p>
+  </div>
+</body>
+</html>
+  </script>
+
+  <script>
+    const codeInput = document.getElementById("codeInput");
+    const langSelect = document.getElementById("langSelect");
+    const openBtn = document.getElementById("openBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const liveFrame = document.getElementById("liveFrame");
+    const codeOutput = document.getElementById("codeOutput");
+    const lineCount = document.getElementById("lineCount");
+    const viewLabel = document.getElementById("viewLabel");
+    const modeBadge = document.getElementById("modeBadge");
+    const statusBar = document.getElementById("statusBar");
+    const attachedCode = document.getElementById("attached-code").textContent.trim();
+
+    function detectLanguage(code) {
+      const trimmed = code.trim();
+      if (!trimmed) return "other";
+      if (/<!doctype html|<html|<body|<div|<h[1-6]|<form|<script|<style/i.test(trimmed)) return "html";
+      if (/^\s*(def |import |from .+ import |print\(|class .+:|if __name__)/m.test(trimmed)) return "python";
+      if (/<\?php/i.test(trimmed)) return "php";
+      if (/^\s*(SELECT|INSERT|UPDATE|DELETE|CREATE TABLE|DROP TABLE)\b/im.test(trimmed)) return "sql";
+      if (/^#!\/bin\/(bash|sh)|^\s*(pkg |apt |curl |git |ssh |nmap )/m.test(trimmed)) return "bash";
+      if (/(console\.log|const |let |var |function\s*\(|=>|document\.getElementById)/m.test(trimmed)) return "javascript";
+      return "other";
+    }
+
+    function updateLineCount() {
+      const lines = codeInput.value ? codeInput.value.split("\n").length : 0;
+      lineCount.textContent = `${lines} ${lines === 1 ? "line" : "lines"}`;
+    }
+
+    function openCode() {
+      const rawCode = codeInput.value;
+      updateLineCount();
+      if (!rawCode.trim()) {
+        liveFrame.style.display = "none";
+        codeOutput.style.display = "block";
+        codeOutput.textContent = "// Empty input — koi code enter karein.";
+        viewLabel.textContent = "CODE VIEW";
+        modeBadge.textContent = "EMPTY";
+        return;
+      }
+      const selected = langSelect.value;
+      const effectiveLang = selected === "auto" ? detectLanguage(rawCode) : selected;
+      if (effectiveLang === "html") {
+        liveFrame.style.display = "block";
+        codeOutput.style.display = "none";
+        liveFrame.srcdoc = rawCode;
+        viewLabel.textContent = "LIVE PREVIEW (HTML/CSS/JS)";
+        modeBadge.textContent = "LIVE";
+        statusBar.textContent = "Live UI render ho raha hai (HTML/CSS/JS mode).";
+      } else {
+        liveFrame.style.display = "none";
+        codeOutput.style.display = "block";
+        codeOutput.textContent = rawCode;
+        viewLabel.textContent = `CODE VIEW (${effectiveLang.toUpperCase()})`;
+        modeBadge.textContent = "CODE OPEN";
+        statusBar.textContent = `${effectiveLang.toUpperCase()} code live view mein open hai (non-browser code safe display).`;
+      }
+    }
+
+    downloadBtn.addEventListener("click", () => {
+      const content = codeInput.value || document.documentElement.outerHTML;
+      const blob = new Blob([content], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      statusBar.textContent = "index.html download shuru ho gayi hai.";
+    });
+
+    openBtn.addEventListener("click", openCode);
+    langSelect.addEventListener("change", openCode);
+    codeInput.addEventListener("input", () => {
+      updateLineCount();
+      if (langSelect.value === "html" || (langSelect.value === "auto" && detectLanguage(codeInput.value) === "html")) {
+        openCode();
+      }
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(codeInput.value);
+        statusBar.textContent = "Code clipboard mein copy ho gaya.";
+      } catch {
+        codeInput.select();
+        document.execCommand("copy");
+        statusBar.textContent = "Code select/copy kar diya gaya.";
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      codeInput.value = "";
+      openCode();
+      statusBar.textContent = "Editor clear kar diya gaya.";
+    });
+
+    codeInput.value = attachedCode;
+    openCode();
+  </script>
+</body>
+</html>
