@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Responsive viewport configuration for mobile, tablet, and desktop -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Studio — Cross-Platform Guide, APIs &amp; Integrations</title>
+
+  <!-- Load Inter font and Tailwind CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    // Configure Tailwind theme tokens and typography defaults
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Smooth typography and prevent unintended horizontal scroll */
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    /* Subtle tactile hover lift for cards */
+    .guide-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .guide-card:hover {
+      transform: translateY(-2px);
+      border-color: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-sky-100 selection:text-sky-900">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <nav aria-label="Guide sections" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-sky-600 shrink-0"></span>
+          <span class="font-semibold text-sm sm:text-base text-slate-900 truncate">
+            AI Studio Documentation
+          </span>
+        </div>
+        <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto text-xs sm:text-sm">
+          <a href="#platforms" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap">Platforms</a>
+          <a href="#architecture" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap">Architecture</a>
+          <a href="#tools" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap">3 Tools</a>
+          <a href="#apis" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap">APIs &amp; Keys</a>
+          <a href="#workflows" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap">Workflows</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Header -->
+    <header class="bg-white border-b border-slate-200">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div class="space-y-3 max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span>Not Termux-Locked · Runs Anywhere HTML/JS Runs</span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-slate-900">
+              AI Studio — Cross-Platform Guide, APIs &amp; Integrations
+            </h1>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+              Complete operational guide to running <code class="font-mono text-xs sm:text-sm bg-slate-100 px-1.5 py-0.5 rounded">index.html</code>,
+              <code class="font-mono text-xs sm:text-sm bg-slate-100 px-1.5 py-0.5 rounded">code-view.html</code>, and
+              <code class="font-mono text-xs sm:text-sm bg-slate-100 px-1.5 py-0.5 rounded">studio-v2.html</code> on Termux, Android, Windows PC, macOS, Linux, local dev servers, and static web hosts—along with exact rules for when APIs are required versus optional.
+            </p>
+          </div>
+
+          <!-- Key Storage & Environment Summary -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5 text-xs font-mono shrink-0 lg:w-80">
+            <div class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-[11px] font-sans font-medium text-slate-500 block">Termux Source Folder</span>
+              <span class="font-semibold text-slate-900">~/AI-Studio/</span>
+            </div>
+            <div class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-[11px] font-sans font-medium text-slate-500 block">Mobile Downloads Folder</span>
+              <span class="font-semibold text-slate-900 break-all">~/storage/downloads/AI Studio Live/</span>
+            </div>
+            <div class="px-3.5 py-2.5 rounded-xl bg-sky-50 border border-sky-200 sm:col-span-2 lg:col-span-1">
+              <span class="text-[11px] font-sans font-medium text-sky-700 block">Core Editor &amp; Preview</span>
+              <span class="font-semibold text-sky-950 font-sans">Works offline with zero API key</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-12">
+
+      <!-- 1. Direct Upfront Answer: Cross-Platform Support -->
+      <section id="platforms" aria-labelledby="platforms-heading" class="space-y-5">
+        <div class="bg-white rounded-2xl border border-sky-200 p-5 sm:p-7 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+            <h2 id="platforms-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+              1. Is AI Studio Only for Termux? No — It Works on Every Modern System
+            </h2>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-800 self-start sm:self-auto">
+              Standalone HTML / CSS / JS
+            </span>
+          </div>
+          <p class="text-sm sm:text-base text-slate-700 leading-relaxed mb-4">
+            Termux is simply a convenient Linux terminal environment on Android where you created and organized the <code class="font-mono text-xs sm:text-sm bg-slate-100 px-1.5 py-0.5 rounded">~/AI-Studio</code> folder. Because all three tools are self-contained HTML/CSS/JavaScript pages, you can copy the folder to <strong>any computer or mobile browser</strong> and run it there without Termux.
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <h3 class="text-sm font-semibold text-slate-900 mb-1.5">Desktop &amp; Laptop OS</h3>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Works in Chrome, Edge, Firefox, Brave, and Safari on <strong>Windows 10/11 PC</strong>, <strong>macOS</strong>, and <strong>Linux</strong>. Open via a local server or static host for best link and script behavior.
+              </p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <h3 class="text-sm font-semibold text-slate-900 mb-1.5">Local Dev Servers</h3>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Run with <strong>Python HTTP Server</strong>, <strong>Node.js</strong> (<code class="font-mono text-xs">npx serve</code> / <code class="font-mono text-xs">http-server</code>), <strong>VS Code Live Server</strong>, or local stacks like <strong>XAMPP / Laragon</strong>.
+              </p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <h3 class="text-sm font-semibold text-slate-900 mb-1.5">Cloud &amp; Static Hosting</h3>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Upload the three HTML files to <strong>GitHub Pages</strong>, <strong>Cloudflare Pages</strong>, <strong>Netlify</strong>, or <strong>Firebase Hosting</strong> to access your suite from any device URL.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Central System & Multi-Platform Architecture Diagram -->
+      <section id="architecture" aria-labelledby="arch-heading" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 id="arch-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+              2. System &amp; Multi-Platform Architecture Diagram
+            </h2>
+            <p class="text-sm text-slate-600 mt-0.5">
+              End-to-end view of local workspaces, servers, hosted environments, and optional external APIs.
+            </p>
+          </div>
+          <span class="text-xs font-medium text-slate-600 bg-slate-100 px-3 py-1 rounded-full self-start sm:self-auto">
+            Local Core + Optional Cloud APIs
+          </span>
+        </div>
+
+        <!-- Visual Diagram -->
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 sm:p-5 overflow-x-auto">
+          <svg viewBox="0 0 920 330" class="w-full min-w-[640px] h-auto block" role="img" aria-label="AI Studio Cross-Platform Architecture Diagram">
+            <title>AI Studio Cross-Platform Architecture Diagram</title>
+
+            <!-- Column 1: Local Storage & Environments -->
+            <rect x="20" y="20" width="240" height="82" rx="10" fill="#0f172a"></rect>
+            <text x="140" y="45" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">ANDROID / TERMUX</text>
+            <text x="140" y="65" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">~/AI-Studio/</text>
+            <text x="140" y="84" text-anchor="middle" fill="#cbd5e1" font-size="11">Master source folder on device</text>
+
+            <rect x="20" y="122" width="240" height="82" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="2"></rect>
+            <text x="140" y="147" text-anchor="middle" fill="#0f766e" font-size="11" font-weight="700">PHONE FILE MANAGER</text>
+            <text x="140" y="167" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="700">Downloads / AI Studio Live</text>
+            <text x="140" y="186" text-anchor="middle" fill="#475569" font-size="11">Easy mobile access &amp; sharing</text>
+
+            <rect x="20" y="224" width="240" height="82" rx="10" fill="#ffffff" stroke="#475569" stroke-width="2"></rect>
+            <text x="140" y="249" text-anchor="middle" fill="#334155" font-size="11" font-weight="700">DESKTOP / OTHER SYSTEMS</text>
+            <text x="140" y="269" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="700">Windows · macOS · Linux</text>
+            <text x="140" y="288" text-anchor="middle" fill="#475569" font-size="11">VS Code, Node, Python, Chrome</text>
+
+            <!-- Column 2: Runtime & Hosting Layer -->
+            <rect x="335" y="48" width="250" height="105" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"></rect>
+            <text x="460" y="73" text-anchor="middle" fill="#0369a1" font-size="11" font-weight="700">LOCAL RUNTIME LAYER</text>
+            <text x="460" y="95" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Local HTTP / Dev Server</text>
+            <text x="460" y="115" text-anchor="middle" fill="#1e293b" font-size="11">localhost:8080 · Live Server · XAMPP</text>
+            <text x="460" y="135" text-anchor="middle" fill="#0369a1" font-size="11" font-weight="600">Works offline (no API required)</text>
+
+            <rect x="335" y="180" width="250" height="98" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="2"></rect>
+            <text x="460" y="205" text-anchor="middle" fill="#334155" font-size="11" font-weight="700">HOSTED WEB LAYER</text>
+            <text x="460" y="227" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Static Web Hosting</text>
+            <text x="460" y="247" text-anchor="middle" fill="#1e293b" font-size="11">GitHub Pages · Cloudflare · Netlify</text>
+            <text x="460" y="265" text-anchor="middle" fill="#475569" font-size="11">Shareable HTTPS URL across devices</text>
+
+            <!-- Column 3: The 3 Tools & Optional External APIs -->
+            <rect x="660" y="20" width="240" height="145" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="2"></rect>
+            <text x="780" y="43" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="700">3 LINKED HTML TOOLS</text>
+            <rect x="676" y="54" width="208" height="28" rx="6" fill="#0f172a"></rect>
+            <text x="780" y="72" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="600">index.html (Live + GitHub + AI)</text>
+            <rect x="676" y="89" width="208" height="28" rx="6" fill="#1e293b"></rect>
+            <text x="780" y="107" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="600">code-view.html (Universal View)</text>
+            <rect x="676" y="124" width="208" height="28" rx="6" fill="#1e293b"></rect>
+            <text x="780" y="142" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="600">studio-v2.html (Studio v2)</text>
+
+            <rect x="660" y="188" width="240" height="118" rx="10" fill="#fefce8" stroke="#ca8a04" stroke-width="2"></rect>
+            <text x="780" y="211" text-anchor="middle" fill="#a16207" font-size="11" font-weight="700">OPTIONAL EXTERNAL APIS</text>
+            <text x="780" y="232" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">GitHub REST / Repo APIs</text>
+            <text x="780" y="250" text-anchor="middle" fill="#475569" font-size="10.5">Repo sync, branches &amp; commits</text>
+            <text x="780" y="272" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">AI / LLM Model APIs</text>
+            <text x="780" y="290" text-anchor="middle" fill="#475569" font-size="10.5">Prompts, code help &amp; generation</text>
+
+            <!-- Connectors -->
+            <line x1="260" y1="61" x2="332" y2="92" stroke="#475569" stroke-width="2"></line>
+            <polygon points="335,93 326,86 324,94" fill="#475569"></polygon>
+
+            <line x1="260" y1="61" x2="298" y2="163" stroke="#0d9488" stroke-width="2" stroke-dasharray="4 3"></line>
+            <line x1="298" y1="163" x2="263" y2="163" stroke="#0d9488" stroke-width="2" stroke-dasharray="4 3"></line>
+            <polygon points="260,163 268,159 268,167" fill="#0d9488"></polygon>
+
+            <line x1="260" y1="265" x2="332" y2="122" stroke="#475569" stroke-width="2"></line>
+            <polygon points="335,120 325,122 330,129" fill="#475569"></polygon>
+
+            <line x1="260" y1="265" x2="332" y2="232" stroke="#64748b" stroke-width="2"></line>
+            <polygon points="335,230 325,229 328,237" fill="#64748b"></polygon>
+
+            <line x1="585" y1="98" x2="657" y2="85" stroke="#0284c7" stroke-width="2"></line>
+            <polygon points="660,84 651,82 652,90" fill="#0284c7"></polygon>
+
+            <line x1="585" y1="229" x2="657" y2="120" stroke="#64748b" stroke-width="2"></line>
+            <polygon points="660,117 651,121 657,126" fill="#64748b"></polygon>
+
+            <line x1="780" y1="165" x2="780" y2="185" stroke="#ca8a04" stroke-width="2" stroke-dasharray="4 3"></line>
+            <polygon points="780,188 776,180 784,180" fill="#ca8a04"></polygon>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 3. Separate Detailed Cards for Each of the 3 Tools -->
+      <section id="tools" aria-labelledby="tools-heading" class="space-y-5">
+        <div>
+          <h2 id="tools-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+            3. Detailed Cards for the Three AI Studio Tools
+          </h2>
+          <p class="text-sm text-slate-600 mt-0.5">
+            What each file does, what you can build or inspect with it, and when external APIs are optional vs. needed.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+          <!-- Tool 1 Card -->
+          <article class="guide-card bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between space-y-5">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+                  Tool 1 · Full Suite Hub
+                </span>
+                <code class="text-xs font-mono font-bold text-slate-800 bg-slate-100 px-2.5 py-1 rounded">
+                  index.html
+                </code>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-slate-900">
+                  Live Studio + GitHub + AI Agent
+                </h3>
+                <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                  Primary workspace combining live HTML/UI studio capabilities, GitHub repository actions, and AI Agent workflows in one browser interface.
+                </p>
+              </div>
+
+              <div class="space-y-2 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-700">
+                <p><strong class="text-slate-900">What You Can Do:</strong> Edit &amp; preview web code locally, navigate between all three tools, connect GitHub repo actions, and run AI Agent prompts.</p>
+                <p><strong class="text-slate-900">API Requirement:</strong></p>
+                <ul class="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-600">
+                  <li><strong>No API needed</strong> for local layout viewing, opening linked tools, or offline UI testing.</li>
+                  <li><strong>GitHub Token / API needed</strong> only when reading/writing/pushing GitHub repositories directly from the browser.</li>
+                  <li><strong>AI / LLM API Key &amp; Endpoint needed</strong> only when invoking live cloud AI model responses from the AI Agent.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 text-xs text-slate-600 bg-slate-50 -mx-6 -mb-6 px-6 py-3.5 rounded-b-2xl">
+              <strong class="text-slate-900">Best For:</strong> Daily main workspace, AI-assisted coding, and GitHub-connected workflows.
+            </div>
+          </article>
+
+          <!-- Tool 2 Card -->
+          <article class="guide-card bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between space-y-5">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  Tool 2 · Universal Opener
+                </span>
+                <code class="text-xs font-mono font-bold text-slate-800 bg-slate-100 px-2.5 py-1 rounded">
+                  code-view.html
+                </code>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-slate-900">
+                  Universal Code Open — Any Code View
+                </h3>
+                <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                  Multi-purpose editor and viewer that renders HTML/CSS/JS live while safely displaying non-browser languages in a readable code view.
+                </p>
+              </div>
+
+              <div class="space-y-2 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-700">
+                <p><strong class="text-slate-900">What You Can Do:</strong> Auto-detect or manually select HTML, Python, JavaScript, PHP, SQL, Bash, or plain text; inspect line counts; copy, clear, or download code.</p>
+                <p><strong class="text-slate-900">API Requirement:</strong></p>
+                <ul class="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-600">
+                  <li><strong>Zero external API required.</strong> Language detection, live <code class="font-mono text-xs">srcdoc</code> preview, clipboard copy, and Blob file download run 100% locally in the browser.</li>
+                  <li>Server-side languages like Python, PHP, and SQL are displayed safely as source text rather than executed on a remote server.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 text-xs text-slate-600 bg-slate-50 -mx-6 -mb-6 px-6 py-3.5 rounded-b-2xl">
+              <strong class="text-slate-900">Best For:</strong> Inspecting mixed snippets from AI chats, testing HTML/JS widgets, and quick exports.
+            </div>
+          </article>
+
+          <!-- Tool 3 Card -->
+          <article class="guide-card bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between space-y-5">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">
+                  Tool 3 · Second Studio Edition
+                </span>
+                <code class="text-xs font-mono font-bold text-slate-800 bg-slate-100 px-2.5 py-1 rounded">
+                  studio-v2.html
+                </code>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-slate-900">
+                  Universal Live Studio v2
+                </h3>
+                <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                  Updated studio edition providing split source input and live preview / code output panels for fast testing and iteration.
+                </p>
+              </div>
+
+              <div class="space-y-2 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-700">
+                <p><strong class="text-slate-900">What You Can Do:</strong> Write or paste HTML/CSS/JS or other code formats, switch language modes, preview live updates, and copy/clear/download output.</p>
+                <p><strong class="text-slate-900">API Requirement:</strong></p>
+                <ul class="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-600">
+                  <li><strong>No mandatory API key</strong> for core editing, previewing, copying, or downloading.</li>
+                  <li>Pairs cleanly with <code class="font-mono text-xs">index.html</code> and <code class="font-mono text-xs">code-view.html</code> via the top navigation bar.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 text-xs text-slate-600 bg-slate-50 -mx-6 -mb-6 px-6 py-3.5 rounded-b-2xl">
+              <strong class="text-slate-900">Best For:</strong> Clean side-by-side snippet testing, UI experiments, and fast copy/download cycles.
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- 4. Complete API & Integration Guide -->
+      <section id="apis" aria-labelledby="apis-heading" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-6">
+        <div>
+          <h2 id="apis-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+            4. APIs, Keys &amp; External Integrations Guide
+          </h2>
+          <p class="text-sm text-slate-600 mt-0.5">
+            Clear breakdown of what works with no API vs. how GitHub and AI model APIs are configured and used safely.
+          </p>
+        </div>
+
+        <!-- Comparison Table -->
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-900 text-white">
+                <th class="py-3 px-4 font-semibold">Capability / Feature</th>
+                <th class="py-3 px-4 font-semibold">API Needed?</th>
+                <th class="py-3 px-4 font-semibold">What You Configure</th>
+                <th class="py-3 px-4 font-semibold">Practical Behavior &amp; Notes</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-slate-700">
+              <tr class="bg-white">
+                <td class="py-3 px-4 font-semibold text-slate-900">HTML / CSS / JS Live Preview</td>
+                <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-semibold">No</span></td>
+                <td class="py-3 px-4">None</td>
+                <td class="py-3 px-4">Runs inside the browser preview frame locally.</td>
+              </tr>
+              <tr class="bg-slate-50/70">
+                <td class="py-3 px-4 font-semibold text-slate-900">Python / JS / PHP / SQL / Bash View</td>
+                <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-semibold">No</span></td>
+                <td class="py-3 px-4">Language / Auto Detect</td>
+                <td class="py-3 px-4">Displays code safely without needing a backend or API key.</td>
+              </tr>
+              <tr class="bg-white">
+                <td class="py-3 px-4 font-semibold text-slate-900">Copy, Clear &amp; File Download</td>
+                <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-semibold">No</span></td>
+                <td class="py-3 px-4">None</td>
+                <td class="py-3 px-4">Handled locally via browser clipboard and file download APIs.</td>
+              </tr>
+              <tr class="bg-slate-50/70">
+                <td class="py-3 px-4 font-semibold text-slate-900">GitHub Repo Actions (<code class="font-mono text-xs">index.html</code>)</td>
+                <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs font-semibold">Optional / When Used</span></td>
+                <td class="py-3 px-4">GitHub Token, Owner, Repo, Branch</td>
+                <td class="py-3 px-4">Required only for authenticated repo reads/pushes; use fine-grained tokens with minimal scope.</td>
+              </tr>
+              <tr class="bg-white">
+                <td class="py-3 px-4 font-semibold text-slate-900">AI Agent Prompts (<code class="font-mono text-xs">index.html</code>)</td>
+                <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs font-semibold">Optional / When Used</span></td>
+                <td class="py-3 px-4">AI API Key, Endpoint / Model</td>
+                <td class="py-3 px-4">Required only for live AI generation/editing; requests are subject to provider rate limits and CORS rules.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- API Security & Configuration Guidance -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5 space-y-2">
+            <h3 class="text-sm sm:text-base font-semibold text-slate-900">Configuring GitHub &amp; AI APIs Cleanly</h3>
+            <ul class="list-disc pl-4 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <li><strong>GitHub Integration:</strong> Enter your repository details (owner, repo name, branch) and a Personal Access Token only when performing repository operations. Prefer fine-grained tokens scoped strictly to the target repository.</li>
+              <li><strong>AI Model Integration:</strong> Provide your API key, model name, and endpoint URL in the AI Agent settings when you want live code generation, debugging, or refactoring.</li>
+              <li><strong>CORS &amp; Network Check:</strong> If a browser blocks an external API request due to CORS or network restrictions, test over a local HTTP server or check your API endpoint configuration.</li>
+            </ul>
+          </div>
+
+          <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-4 sm:p-5 space-y-2">
+            <h3 class="text-sm sm:text-base font-semibold text-slate-900">Token &amp; Key Safety Rules</h3>
+            <ul class="list-disc pl-4 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <li><strong>Never hardcode secrets in shared or public files:</strong> Before uploading <code class="font-mono text-xs">index.html</code> to GitHub or sharing it with anyone, clear any pasted API keys or tokens.</li>
+              <li><strong>Rotate exposed credentials immediately:</strong> If a token or API key is ever pasted into a public repo or chat, revoke and regenerate it right away.</li>
+              <li><strong>Use local-only testing when offline:</strong> You can build and test UI layouts in <code class="font-mono text-xs">code-view.html</code> and <code class="font-mono text-xs">studio-v2.html</code> without entering any keys at all.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Step-by-Step Workflows Across Platforms -->
+      <section id="workflows" aria-labelledby="workflows-heading" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-6">
+        <div>
+          <h2 id="workflows-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+            5. Step-by-Step Workflows &amp; Copyable Commands
+          </h2>
+          <p class="text-sm text-slate-600 mt-0.5">
+            Practical instructions for Termux, Windows/Desktop browsers, and static hosting or Git workflows.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Workflow 1: Termux + Mobile Downloads -->
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-sky-700">Workflow A</span>
+              <h3 class="text-base font-bold text-slate-900">Termux &amp; Mobile Downloads</h3>
+              <ol class="list-decimal pl-4 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <li>Go to <code class="font-mono text-xs">~/AI-Studio</code> and start a local Python server.</li>
+                <li>Open <code class="font-mono text-xs">http://localhost:8080/index.html</code> in your mobile browser.</li>
+                <li>Sync updates into <code class="font-mono text-xs">AI Studio Live</code> inside Downloads.</li>
+              </ol>
+            </div>
+            <pre class="bg-slate-900 text-slate-100 text-xs font-mono p-3.5 rounded-xl overflow-x-auto leading-relaxed">cd ~/AI-Studio
+python -m http.server 8080
+
+# In another session or after stopping (Ctrl+C):
+mkdir -p ~/storage/downloads/"AI Studio Live"
+cp ~/AI-Studio/*.html ~/storage/downloads/"AI Studio Live"/</pre>
+          </div>
+
+          <!-- Workflow 2: Windows PC / Desktop Browser -->
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-indigo-700">Workflow B</span>
+              <h3 class="text-base font-bold text-slate-900">Windows PC / Desktop</h3>
+              <ol class="list-decimal pl-4 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <li>Copy <code class="font-mono text-xs">index.html</code>, <code class="font-mono text-xs">code-view.html</code>, and <code class="font-mono text-xs">studio-v2.html</code> to a folder like <code class="font-mono text-xs">C:\AI-Studio</code>.</li>
+                <li>Serve the folder with Python, Node.js, or VS Code Live Server.</li>
+                <li>Open <code class="font-mono text-xs">http://localhost:8080</code> in Chrome, Edge, or Firefox.</li>
+              </ol>
+            </div>
+            <pre class="bg-slate-900 text-slate-100 text-xs font-mono p-3.5 rounded-xl overflow-x-auto leading-relaxed">cd C:\AI-Studio
+python -m http.server 8080
+
+# Or with Node.js (no install needed):
+npx --yes serve -l 8080 .</pre>
+          </div>
+
+          <!-- Workflow 3: Static Hosting / GitHub -->
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-teal-700">Workflow C</span>
+              <h3 class="text-base font-bold text-slate-900">GitHub &amp; Static Hosting</h3>
+              <ol class="list-decimal pl-4 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <li>Keep all three HTML files together in your repository root or project folder.</li>
+                <li>Commit and push changes to GitHub, or deploy to GitHub Pages / Netlify / Cloudflare Pages.</li>
+                <li>Switch between tools using the top navigation bar on any device.</li>
+              </ol>
+            </div>
+            <pre class="bg-slate-900 text-slate-100 text-xs font-mono p-3.5 rounded-xl overflow-x-auto leading-relaxed">cd ~/AI-Studio
+git status
+git add index.html code-view.html studio-v2.html
+git commit -m "Update AI Studio workspace tools"
+git push</pre>
+          </div>
+        </div>
+
+        <!-- Troubleshooting Box -->
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5 space-y-2">
+          <h3 class="text-sm sm:text-base font-semibold text-slate-900">Quick Troubleshooting Notes</h3>
+          <ul class="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <li><strong>Top navigation links not opening another tool:</strong> Make sure <code class="font-mono text-xs">index.html</code>, <code class="font-mono text-xs">code-view.html</code>, and <code class="font-mono text-xs">studio-v2.html</code> sit in the exact same folder and open via a local server or host rather than an isolated single-file preview sandbox.</li>
+            <li><strong>Port 8080 already in use:</strong> Run <code class="font-mono text-xs">python -m http.server 8090</code> and open <code class="font-mono text-xs">http://localhost:8090</code>.</li>
+            <li><strong>Storage permission error in Termux:</strong> Run <code class="font-mono text-xs">termux-setup-storage</code> once and allow storage access so <code class="font-mono text-xs">~/storage/downloads/</code> is accessible.</li>
+          </ul>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-auto">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <span>AI Studio — Cross-Platform Guide, APIs &amp; Integrations</span>
+        <span>Works on Termux, Desktop Browsers, Local Servers &amp; Static Hosts</span>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
