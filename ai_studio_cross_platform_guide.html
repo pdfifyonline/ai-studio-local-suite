@@ -1,534 +1,987 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <!-- Responsive viewport configuration for mobile, tablet, and desktop -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Studio — Cross-Platform Guide, APIs &amp; Integrations</title>
-
-  <!-- Load Inter font and Tailwind CSS -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <script>
-    // Configure Tailwind theme tokens and typography defaults
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
-          }
-        }
-      }
-    };
-  </script>
-
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="copyright" content="Copy Right @2026 Power by Kamran Khan Ai Studio — All Rights Reserved" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>AI Studio — Usage &amp; Security Guide</title>
   <style>
-    /* Smooth typography and prevent unintended horizontal scroll */
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      overflow-x: hidden;
-      scroll-behavior: smooth;
+      height: 100dvh;
+      overflow: hidden;
+      background: #0b1120;
+      color: #e2e8f0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 13px;
+    }
+    .app {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 5px;
+      gap: 5px;
+    }
+    .install-toast {
+      position: fixed;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #38bdf8;
+      border-radius: 10px;
+      padding: 8px 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      font-size: 11.5px;
+    }
+    .install-toast.show {
+      display: flex;
+    }
+    .install-toast-msg {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+    .install-toast-title {
+      font-weight: 700;
+      color: #38bdf8;
+      font-size: 12px;
+    }
+    .install-toast-sub {
+      color: #cbd5e1;
+      font-size: 10.5px;
+    }
+    .install-toast-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .toast-allow-btn {
+      background: #0284c7;
+      color: #ffffff;
+      border: 0;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .toast-close-btn {
+      background: transparent;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .top-tabs {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      flex-shrink: 0;
+      scrollbar-width: none;
+    }
+    .top-tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      text-decoration: none;
+      color: #cbd5e1;
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tab.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 8px;
+      padding: 4px 7px;
+      flex-shrink: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .toolbar::-webkit-scrollbar { display: none; }
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 12px;
+      color: #38bdf8;
+      white-space: nowrap;
+    }
+    select, input.key-input, input.model-input {
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 11px;
+      outline: none;
+    }
+    input.key-input {
+      width: 114px;
+    }
+    input.model-input {
+      width: 114px;
+    }
+    .btn {
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-run {
+      background: #0284c7;
+      border-color: #0ea5e9;
+      color: #ffffff;
+    }
+    .btn-ai {
+      background: #059669;
+      border-color: #10b981;
+      color: #ffffff;
+    }
+    .btn-drive {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+    .btn-notes {
+      background: #7c3aed;
+      border-color: #8b5cf6;
+      color: #ffffff;
+    }
+    .split {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .pane {
+      flex: 1;
+      min-height: 0;
+      background: #111827;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+    }
+    .pane-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #94a3b8;
+      background: #0f172a;
+      padding: 4px 8px;
+      border-bottom: 1px solid #1e293b;
+      flex-shrink: 0;
+    }
+    .head-meta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .badge {
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.14);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      white-space: nowrap;
+    }
+    .mini-stats {
+      font-size: 9.5px;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+    textarea.editor {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      resize: none;
+      border: 0;
+      outline: 0;
+      background: #090d16;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.35;
+      padding: 6px 8px;
+      overflow: auto;
+    }
+    iframe.preview {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      border: 0;
+      background: #0f172a;
+    }
+    pre.code-out {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      margin: 0;
+      padding: 7px 8px;
+      overflow: auto;
+      background: #090d16;
+      color: #93c5fd;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.35;
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: none;
+    }
+    .ai-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 6px 8px;
+      flex-shrink: 0;
+    }
+    .ai-drawer.open {
+      display: flex;
+    }
+    .ai-row {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .ai-row::-webkit-scrollbar { display: none; }
+    .ai-prompt {
+      flex: 1;
+      min-width: 120px;
+      background: #090d16;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 11px;
+      outline: none;
+    }
+    .ai-status {
+      font-size: 10.5px;
+      color: #7dd3fc;
+      max-height: 46px;
+      overflow: auto;
+      line-height: 1.3;
+    }
+    .site-footer {
+      flex-shrink: 0;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 7px;
+      padding: 4px 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10px;
+      color: #94a3b8;
+    }
+    .footer-copy {
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .footer-links::-webkit-scrollbar { display: none; }
+    .footer-link {
+      color: #38bdf8;
+      background: none;
+      border: 0;
+      padding: 0;
+      font-size: 10px;
+      cursor: pointer;
+      text-decoration: underline;
+      white-space: nowrap;
+    }
+    .policy-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: rgba(2, 6, 23, 0.78);
+    }
+    .policy-modal.open {
+      display: flex;
+    }
+    .policy-box {
+      width: 100%;
+      max-width: 480px;
+      max-height: 82dvh;
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      color: #e2e8f0;
+    }
+    .policy-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+    .policy-body {
+      overflow: auto;
+      font-size: 11px;
+      line-height: 1.45;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+    }
+    .modal-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow: auto;
+    }
+    .modal-input {
+      width: 100%;
+      background: #090d16;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 11px;
+      outline: none;
+    }
+    .modal-textarea {
+      width: 100%;
+      min-height: 120px;
+      resize: vertical;
+      background: #090d16;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      outline: none;
+    }
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .note-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 135px;
+      overflow: auto;
+    }
+    .note-item {
+      background: #090d16;
+      border: 1px solid #1e293b;
+      border-radius: 6px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10.5px;
+    }
+    .note-meta {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #e2e8f0;
+    }
+    .note-btns {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .status-note {
+      font-size: 10.5px;
+      color: #7dd3fc;
+      line-height: 1.35;
     }
 
-    /* Subtle tactile hover lift for cards */
-    .guide-card {
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    .guide-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
     }
-    .guide-card:hover {
-      transform: translateY(-2px);
-      border-color: #94a3b8;
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .card {
+      background: #111827;
+      border: 1px solid #1e293b;
+      border-radius: 7px;
+      padding: 6px 8px;
+    }
+    .card h3 {
+      font-size: 11px;
+      color: #7dd3fc;
+      margin-bottom: 2px;
+    }
+    .card p {
+      font-size: 10.5px;
+      color: #cbd5e1;
+      line-height: 1.3;
+    }
+    .guide-box {
+      flex: 1;
+      min-height: 0;
+      background: #090d16;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 8px;
+      overflow: auto;
+      font-size: 11px;
+      line-height: 1.4;
+      color: #e2e8f0;
+      white-space: pre-wrap;
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased selection:bg-sky-100 selection:text-sky-900">
-  <div class="min-h-screen flex flex-col">
+<body>
+  
+  <div id="installNowToast" class="install-toast" role="alert" aria-live="polite">
+    <div class="install-toast-msg">
+      <span class="install-toast-title">Install Now — AI Studio App</span>
+      <span class="install-toast-sub">One-time app install prompt</span>
+    </div>
+    <div class="install-toast-actions">
+      <button type="button" id="allowInstallBtn" class="toast-allow-btn" onclick="allowInstallNow()">Install Now</button>
+      <button type="button" class="toast-close-btn" onclick="dismissInstallToast()">x</button>
+    </div>
+  </div>
 
-    <!-- Top Navigation Bar -->
-    <nav aria-label="Guide sections" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span class="inline-block w-2.5 h-2.5 rounded-full bg-sky-600 shrink-0"></span>
-          <span class="font-semibold text-sm sm:text-base text-slate-900 truncate">
-            AI Studio Documentation
-          </span>
-        </div>
-        <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto text-xs sm:text-sm">
-          <a href="#platforms" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap">Platforms</a>
-          <a href="#architecture" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap">Architecture</a>
-          <a href="#tools" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap">3 Tools</a>
-          <a href="#apis" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap">APIs &amp; Keys</a>
-          <a href="#workflows" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap">Workflows</a>
-        </div>
-      </div>
+  <div class="app">
+    <nav class="top-tabs">
+      <a class="tab" href="index.html">Tool 1: Live + AI Agent</a>
+      <a class="tab" href="code-view.html">Tool 2: Code View</a>
+      <a class="tab" href="studio-v2.html">Tool 3: Studio v2</a>
+      <a class="tab active" href="ai_studio_cross_platform_guide.html">Guide</a>
     </nav>
 
-    <!-- Hero Header -->
-    <header class="bg-white border-b border-slate-200">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          <div class="space-y-3 max-w-3xl">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-              <span>Not Termux-Locked · Runs Anywhere HTML/JS Runs</span>
-            </div>
-            <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-slate-900">
-              AI Studio — Cross-Platform Guide, APIs &amp; Integrations
-            </h1>
-            <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-              Complete operational guide to running <code class="font-mono text-xs sm:text-sm bg-slate-100 px-1.5 py-0.5 rounded">index.html</code>,
-              <code class="font-mono text-xs sm:text-sm bg-slate-100 px-1.5 py-0.5 rounded">code-view.html</code>, and
-              <code class="font-mono text-xs sm:text-sm bg-slate-100 px-1.5 py-0.5 rounded">studio-v2.html</code> on Termux, Android, Windows PC, macOS, Linux, local dev servers, and static web hosts—along with exact rules for when APIs are required versus optional.
-            </p>
-          </div>
+    <div class="toolbar">
+      <span class="brand">Code + Multi-AI Guide</span>
+      <button type="button" class="btn btn-drive" onclick="openDriveModal()">Drive</button>
+      <button type="button" class="btn btn-notes" onclick="openNotesModal()">Notepad</button>
+      <a class="btn btn-run" style="text-decoration:none;" href="index.html">Open Editor</a>
+    </div>
 
-          <!-- Key Storage & Environment Summary -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5 text-xs font-mono shrink-0 lg:w-80">
-            <div class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200">
-              <span class="text-[11px] font-sans font-medium text-slate-500 block">Termux Source Folder</span>
-              <span class="font-semibold text-slate-900">~/AI-Studio/</span>
-            </div>
-            <div class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200">
-              <span class="text-[11px] font-sans font-medium text-slate-500 block">Mobile Downloads Folder</span>
-              <span class="font-semibold text-slate-900 break-all">~/storage/downloads/AI Studio Live/</span>
-            </div>
-            <div class="px-3.5 py-2.5 rounded-xl bg-sky-50 border border-sky-200 sm:col-span-2 lg:col-span-1">
-              <span class="text-[11px] font-sans font-medium text-sky-700 block">Core Editor &amp; Preview</span>
-              <span class="font-semibold text-sky-950 font-sans">Works offline with zero API key</span>
-            </div>
-          </div>
+    <div class="guide-wrap">
+      <div class="cards">
+        <div class="card">
+          <h3>Drive &amp; File Access</h3>
+          <p>Load files from Drive/storage or save/export code with Drive token or file picker.</p>
+        </div>
+        <div class="card">
+          <h3>Notepad &amp; Notebook</h3>
+          <p>Save multiple notes/snippets locally, send text to editor, download .TXT, or share.</p>
+        </div>
+        <div class="card">
+          <h3>Choice of AI Agents</h3>
+          <p>Switch between Gemini, Claude, OpenRouter, and OpenAI using your own model and API key.</p>
+        </div>
+        <div class="card">
+          <h3>Security &amp; License</h3>
+          <p>Protected under Kamran Khan Ai Studio rights; unauthorized copying or redistribution is restricted.</p>
         </div>
       </div>
-    </header>
 
-    <!-- Main Content -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-12">
+      <div class="guide-box">How to use AI Studio with Drive &amp; Notepad:
 
-      <!-- 1. Direct Upfront Answer: Cross-Platform Support -->
-      <section id="platforms" aria-labelledby="platforms-heading" class="space-y-5">
-        <div class="bg-white rounded-2xl border border-sky-200 p-5 sm:p-7 shadow-sm">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
-            <h2 id="platforms-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
-              1. Is AI Studio Only for Termux? No — It Works on Every Modern System
-            </h2>
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-800 self-start sm:self-auto">
-              Standalone HTML / CSS / JS
-            </span>
-          </div>
-          <p class="text-sm sm:text-base text-slate-700 leading-relaxed mb-4">
-            Termux is simply a convenient Linux terminal environment on Android where you created and organized the <code class="font-mono text-xs sm:text-sm bg-slate-100 px-1.5 py-0.5 rounded">~/AI-Studio</code> folder. Because all three tools are self-contained HTML/CSS/JavaScript pages, you can copy the folder to <strong>any computer or mobile browser</strong> and run it there without Termux.
-          </p>
+1. Open Tool 1, Tool 2, or Tool 3 in any browser (mobile or desktop).
+2. Tap Drive to pick a file from Drive/storage or save/upload code using a Drive token or download sheet.
+3. Tap Notepad to write or save notebook entries, send text into the code editor, save as .TXT, or share.
+4. Tap AI Agent to choose your provider (Gemini, Claude, OpenRouter, or OpenAI) and apply fixes or updates.</div>
+    </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <h3 class="text-sm font-semibold text-slate-900 mb-1.5">Desktop &amp; Laptop OS</h3>
-              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Works in Chrome, Edge, Firefox, Brave, and Safari on <strong>Windows 10/11 PC</strong>, <strong>macOS</strong>, and <strong>Linux</strong>. Open via a local server or static host for best link and script behavior.
-              </p>
-            </div>
-            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <h3 class="text-sm font-semibold text-slate-900 mb-1.5">Local Dev Servers</h3>
-              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Run with <strong>Python HTTP Server</strong>, <strong>Node.js</strong> (<code class="font-mono text-xs">npx serve</code> / <code class="font-mono text-xs">http-server</code>), <strong>VS Code Live Server</strong>, or local stacks like <strong>XAMPP / Laragon</strong>.
-              </p>
-            </div>
-            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <h3 class="text-sm font-semibold text-slate-900 mb-1.5">Cloud &amp; Static Hosting</h3>
-              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Upload the three HTML files to <strong>GitHub Pages</strong>, <strong>Cloudflare Pages</strong>, <strong>Netlify</strong>, or <strong>Firebase Hosting</strong> to access your suite from any device URL.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. Central System & Multi-Platform Architecture Diagram -->
-      <section id="architecture" aria-labelledby="arch-heading" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <h2 id="arch-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
-              2. System &amp; Multi-Platform Architecture Diagram
-            </h2>
-            <p class="text-sm text-slate-600 mt-0.5">
-              End-to-end view of local workspaces, servers, hosted environments, and optional external APIs.
-            </p>
-          </div>
-          <span class="text-xs font-medium text-slate-600 bg-slate-100 px-3 py-1 rounded-full self-start sm:self-auto">
-            Local Core + Optional Cloud APIs
-          </span>
-        </div>
-
-        <!-- Visual Diagram -->
-        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 sm:p-5 overflow-x-auto">
-          <svg viewBox="0 0 920 330" class="w-full min-w-[640px] h-auto block" role="img" aria-label="AI Studio Cross-Platform Architecture Diagram">
-            <title>AI Studio Cross-Platform Architecture Diagram</title>
-
-            <!-- Column 1: Local Storage & Environments -->
-            <rect x="20" y="20" width="240" height="82" rx="10" fill="#0f172a"></rect>
-            <text x="140" y="45" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">ANDROID / TERMUX</text>
-            <text x="140" y="65" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">~/AI-Studio/</text>
-            <text x="140" y="84" text-anchor="middle" fill="#cbd5e1" font-size="11">Master source folder on device</text>
-
-            <rect x="20" y="122" width="240" height="82" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="2"></rect>
-            <text x="140" y="147" text-anchor="middle" fill="#0f766e" font-size="11" font-weight="700">PHONE FILE MANAGER</text>
-            <text x="140" y="167" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="700">Downloads / AI Studio Live</text>
-            <text x="140" y="186" text-anchor="middle" fill="#475569" font-size="11">Easy mobile access &amp; sharing</text>
-
-            <rect x="20" y="224" width="240" height="82" rx="10" fill="#ffffff" stroke="#475569" stroke-width="2"></rect>
-            <text x="140" y="249" text-anchor="middle" fill="#334155" font-size="11" font-weight="700">DESKTOP / OTHER SYSTEMS</text>
-            <text x="140" y="269" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="700">Windows · macOS · Linux</text>
-            <text x="140" y="288" text-anchor="middle" fill="#475569" font-size="11">VS Code, Node, Python, Chrome</text>
-
-            <!-- Column 2: Runtime & Hosting Layer -->
-            <rect x="335" y="48" width="250" height="105" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"></rect>
-            <text x="460" y="73" text-anchor="middle" fill="#0369a1" font-size="11" font-weight="700">LOCAL RUNTIME LAYER</text>
-            <text x="460" y="95" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Local HTTP / Dev Server</text>
-            <text x="460" y="115" text-anchor="middle" fill="#1e293b" font-size="11">localhost:8080 · Live Server · XAMPP</text>
-            <text x="460" y="135" text-anchor="middle" fill="#0369a1" font-size="11" font-weight="600">Works offline (no API required)</text>
-
-            <rect x="335" y="180" width="250" height="98" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="2"></rect>
-            <text x="460" y="205" text-anchor="middle" fill="#334155" font-size="11" font-weight="700">HOSTED WEB LAYER</text>
-            <text x="460" y="227" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Static Web Hosting</text>
-            <text x="460" y="247" text-anchor="middle" fill="#1e293b" font-size="11">GitHub Pages · Cloudflare · Netlify</text>
-            <text x="460" y="265" text-anchor="middle" fill="#475569" font-size="11">Shareable HTTPS URL across devices</text>
-
-            <!-- Column 3: The 3 Tools & Optional External APIs -->
-            <rect x="660" y="20" width="240" height="145" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="2"></rect>
-            <text x="780" y="43" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="700">3 LINKED HTML TOOLS</text>
-            <rect x="676" y="54" width="208" height="28" rx="6" fill="#0f172a"></rect>
-            <text x="780" y="72" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="600">index.html (Live + GitHub + AI)</text>
-            <rect x="676" y="89" width="208" height="28" rx="6" fill="#1e293b"></rect>
-            <text x="780" y="107" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="600">code-view.html (Universal View)</text>
-            <rect x="676" y="124" width="208" height="28" rx="6" fill="#1e293b"></rect>
-            <text x="780" y="142" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="600">studio-v2.html (Studio v2)</text>
-
-            <rect x="660" y="188" width="240" height="118" rx="10" fill="#fefce8" stroke="#ca8a04" stroke-width="2"></rect>
-            <text x="780" y="211" text-anchor="middle" fill="#a16207" font-size="11" font-weight="700">OPTIONAL EXTERNAL APIS</text>
-            <text x="780" y="232" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">GitHub REST / Repo APIs</text>
-            <text x="780" y="250" text-anchor="middle" fill="#475569" font-size="10.5">Repo sync, branches &amp; commits</text>
-            <text x="780" y="272" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">AI / LLM Model APIs</text>
-            <text x="780" y="290" text-anchor="middle" fill="#475569" font-size="10.5">Prompts, code help &amp; generation</text>
-
-            <!-- Connectors -->
-            <line x1="260" y1="61" x2="332" y2="92" stroke="#475569" stroke-width="2"></line>
-            <polygon points="335,93 326,86 324,94" fill="#475569"></polygon>
-
-            <line x1="260" y1="61" x2="298" y2="163" stroke="#0d9488" stroke-width="2" stroke-dasharray="4 3"></line>
-            <line x1="298" y1="163" x2="263" y2="163" stroke="#0d9488" stroke-width="2" stroke-dasharray="4 3"></line>
-            <polygon points="260,163 268,159 268,167" fill="#0d9488"></polygon>
-
-            <line x1="260" y1="265" x2="332" y2="122" stroke="#475569" stroke-width="2"></line>
-            <polygon points="335,120 325,122 330,129" fill="#475569"></polygon>
-
-            <line x1="260" y1="265" x2="332" y2="232" stroke="#64748b" stroke-width="2"></line>
-            <polygon points="335,230 325,229 328,237" fill="#64748b"></polygon>
-
-            <line x1="585" y1="98" x2="657" y2="85" stroke="#0284c7" stroke-width="2"></line>
-            <polygon points="660,84 651,82 652,90" fill="#0284c7"></polygon>
-
-            <line x1="585" y1="229" x2="657" y2="120" stroke="#64748b" stroke-width="2"></line>
-            <polygon points="660,117 651,121 657,126" fill="#64748b"></polygon>
-
-            <line x1="780" y1="165" x2="780" y2="185" stroke="#ca8a04" stroke-width="2" stroke-dasharray="4 3"></line>
-            <polygon points="780,188 776,180 784,180" fill="#ca8a04"></polygon>
-          </svg>
-        </div>
-      </section>
-
-      <!-- 3. Separate Detailed Cards for Each of the 3 Tools -->
-      <section id="tools" aria-labelledby="tools-heading" class="space-y-5">
-        <div>
-          <h2 id="tools-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
-            3. Detailed Cards for the Three AI Studio Tools
-          </h2>
-          <p class="text-sm text-slate-600 mt-0.5">
-            What each file does, what you can build or inspect with it, and when external APIs are optional vs. needed.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-          <!-- Tool 1 Card -->
-          <article class="guide-card bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between space-y-5">
-            <div class="space-y-4">
-              <div class="flex items-center justify-between gap-2">
-                <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">
-                  Tool 1 · Full Suite Hub
-                </span>
-                <code class="text-xs font-mono font-bold text-slate-800 bg-slate-100 px-2.5 py-1 rounded">
-                  index.html
-                </code>
-              </div>
-
-              <div>
-                <h3 class="text-lg font-bold text-slate-900">
-                  Live Studio + GitHub + AI Agent
-                </h3>
-                <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
-                  Primary workspace combining live HTML/UI studio capabilities, GitHub repository actions, and AI Agent workflows in one browser interface.
-                </p>
-              </div>
-
-              <div class="space-y-2 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-700">
-                <p><strong class="text-slate-900">What You Can Do:</strong> Edit &amp; preview web code locally, navigate between all three tools, connect GitHub repo actions, and run AI Agent prompts.</p>
-                <p><strong class="text-slate-900">API Requirement:</strong></p>
-                <ul class="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-600">
-                  <li><strong>No API needed</strong> for local layout viewing, opening linked tools, or offline UI testing.</li>
-                  <li><strong>GitHub Token / API needed</strong> only when reading/writing/pushing GitHub repositories directly from the browser.</li>
-                  <li><strong>AI / LLM API Key &amp; Endpoint needed</strong> only when invoking live cloud AI model responses from the AI Agent.</li>
-                </ul>
-              </div>
-            </div>
-
-            <div class="pt-3 border-t border-slate-100 text-xs text-slate-600 bg-slate-50 -mx-6 -mb-6 px-6 py-3.5 rounded-b-2xl">
-              <strong class="text-slate-900">Best For:</strong> Daily main workspace, AI-assisted coding, and GitHub-connected workflows.
-            </div>
-          </article>
-
-          <!-- Tool 2 Card -->
-          <article class="guide-card bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between space-y-5">
-            <div class="space-y-4">
-              <div class="flex items-center justify-between gap-2">
-                <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                  Tool 2 · Universal Opener
-                </span>
-                <code class="text-xs font-mono font-bold text-slate-800 bg-slate-100 px-2.5 py-1 rounded">
-                  code-view.html
-                </code>
-              </div>
-
-              <div>
-                <h3 class="text-lg font-bold text-slate-900">
-                  Universal Code Open — Any Code View
-                </h3>
-                <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
-                  Multi-purpose editor and viewer that renders HTML/CSS/JS live while safely displaying non-browser languages in a readable code view.
-                </p>
-              </div>
-
-              <div class="space-y-2 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-700">
-                <p><strong class="text-slate-900">What You Can Do:</strong> Auto-detect or manually select HTML, Python, JavaScript, PHP, SQL, Bash, or plain text; inspect line counts; copy, clear, or download code.</p>
-                <p><strong class="text-slate-900">API Requirement:</strong></p>
-                <ul class="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-600">
-                  <li><strong>Zero external API required.</strong> Language detection, live <code class="font-mono text-xs">srcdoc</code> preview, clipboard copy, and Blob file download run 100% locally in the browser.</li>
-                  <li>Server-side languages like Python, PHP, and SQL are displayed safely as source text rather than executed on a remote server.</li>
-                </ul>
-              </div>
-            </div>
-
-            <div class="pt-3 border-t border-slate-100 text-xs text-slate-600 bg-slate-50 -mx-6 -mb-6 px-6 py-3.5 rounded-b-2xl">
-              <strong class="text-slate-900">Best For:</strong> Inspecting mixed snippets from AI chats, testing HTML/JS widgets, and quick exports.
-            </div>
-          </article>
-
-          <!-- Tool 3 Card -->
-          <article class="guide-card bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between space-y-5">
-            <div class="space-y-4">
-              <div class="flex items-center justify-between gap-2">
-                <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                  Tool 3 · Second Studio Edition
-                </span>
-                <code class="text-xs font-mono font-bold text-slate-800 bg-slate-100 px-2.5 py-1 rounded">
-                  studio-v2.html
-                </code>
-              </div>
-
-              <div>
-                <h3 class="text-lg font-bold text-slate-900">
-                  Universal Live Studio v2
-                </h3>
-                <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
-                  Updated studio edition providing split source input and live preview / code output panels for fast testing and iteration.
-                </p>
-              </div>
-
-              <div class="space-y-2 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-700">
-                <p><strong class="text-slate-900">What You Can Do:</strong> Write or paste HTML/CSS/JS or other code formats, switch language modes, preview live updates, and copy/clear/download output.</p>
-                <p><strong class="text-slate-900">API Requirement:</strong></p>
-                <ul class="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-600">
-                  <li><strong>No mandatory API key</strong> for core editing, previewing, copying, or downloading.</li>
-                  <li>Pairs cleanly with <code class="font-mono text-xs">index.html</code> and <code class="font-mono text-xs">code-view.html</code> via the top navigation bar.</li>
-                </ul>
-              </div>
-            </div>
-
-            <div class="pt-3 border-t border-slate-100 text-xs text-slate-600 bg-slate-50 -mx-6 -mb-6 px-6 py-3.5 rounded-b-2xl">
-              <strong class="text-slate-900">Best For:</strong> Clean side-by-side snippet testing, UI experiments, and fast copy/download cycles.
-            </div>
-          </article>
-
-        </div>
-      </section>
-
-      <!-- 4. Complete API & Integration Guide -->
-      <section id="apis" aria-labelledby="apis-heading" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-6">
-        <div>
-          <h2 id="apis-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
-            4. APIs, Keys &amp; External Integrations Guide
-          </h2>
-          <p class="text-sm text-slate-600 mt-0.5">
-            Clear breakdown of what works with no API vs. how GitHub and AI model APIs are configured and used safely.
-          </p>
-        </div>
-
-        <!-- Comparison Table -->
-        <div class="overflow-x-auto rounded-xl border border-slate-200">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr class="bg-slate-900 text-white">
-                <th class="py-3 px-4 font-semibold">Capability / Feature</th>
-                <th class="py-3 px-4 font-semibold">API Needed?</th>
-                <th class="py-3 px-4 font-semibold">What You Configure</th>
-                <th class="py-3 px-4 font-semibold">Practical Behavior &amp; Notes</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-200 text-slate-700">
-              <tr class="bg-white">
-                <td class="py-3 px-4 font-semibold text-slate-900">HTML / CSS / JS Live Preview</td>
-                <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-semibold">No</span></td>
-                <td class="py-3 px-4">None</td>
-                <td class="py-3 px-4">Runs inside the browser preview frame locally.</td>
-              </tr>
-              <tr class="bg-slate-50/70">
-                <td class="py-3 px-4 font-semibold text-slate-900">Python / JS / PHP / SQL / Bash View</td>
-                <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-semibold">No</span></td>
-                <td class="py-3 px-4">Language / Auto Detect</td>
-                <td class="py-3 px-4">Displays code safely without needing a backend or API key.</td>
-              </tr>
-              <tr class="bg-white">
-                <td class="py-3 px-4 font-semibold text-slate-900">Copy, Clear &amp; File Download</td>
-                <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-semibold">No</span></td>
-                <td class="py-3 px-4">None</td>
-                <td class="py-3 px-4">Handled locally via browser clipboard and file download APIs.</td>
-              </tr>
-              <tr class="bg-slate-50/70">
-                <td class="py-3 px-4 font-semibold text-slate-900">GitHub Repo Actions (<code class="font-mono text-xs">index.html</code>)</td>
-                <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs font-semibold">Optional / When Used</span></td>
-                <td class="py-3 px-4">GitHub Token, Owner, Repo, Branch</td>
-                <td class="py-3 px-4">Required only for authenticated repo reads/pushes; use fine-grained tokens with minimal scope.</td>
-              </tr>
-              <tr class="bg-white">
-                <td class="py-3 px-4 font-semibold text-slate-900">AI Agent Prompts (<code class="font-mono text-xs">index.html</code>)</td>
-                <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs font-semibold">Optional / When Used</span></td>
-                <td class="py-3 px-4">AI API Key, Endpoint / Model</td>
-                <td class="py-3 px-4">Required only for live AI generation/editing; requests are subject to provider rate limits and CORS rules.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <!-- API Security & Configuration Guidance -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5 space-y-2">
-            <h3 class="text-sm sm:text-base font-semibold text-slate-900">Configuring GitHub &amp; AI APIs Cleanly</h3>
-            <ul class="list-disc pl-4 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-              <li><strong>GitHub Integration:</strong> Enter your repository details (owner, repo name, branch) and a Personal Access Token only when performing repository operations. Prefer fine-grained tokens scoped strictly to the target repository.</li>
-              <li><strong>AI Model Integration:</strong> Provide your API key, model name, and endpoint URL in the AI Agent settings when you want live code generation, debugging, or refactoring.</li>
-              <li><strong>CORS &amp; Network Check:</strong> If a browser blocks an external API request due to CORS or network restrictions, test over a local HTTP server or check your API endpoint configuration.</li>
-            </ul>
-          </div>
-
-          <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-4 sm:p-5 space-y-2">
-            <h3 class="text-sm sm:text-base font-semibold text-slate-900">Token &amp; Key Safety Rules</h3>
-            <ul class="list-disc pl-4 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-              <li><strong>Never hardcode secrets in shared or public files:</strong> Before uploading <code class="font-mono text-xs">index.html</code> to GitHub or sharing it with anyone, clear any pasted API keys or tokens.</li>
-              <li><strong>Rotate exposed credentials immediately:</strong> If a token or API key is ever pasted into a public repo or chat, revoke and regenerate it right away.</li>
-              <li><strong>Use local-only testing when offline:</strong> You can build and test UI layouts in <code class="font-mono text-xs">code-view.html</code> and <code class="font-mono text-xs">studio-v2.html</code> without entering any keys at all.</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <!-- 5. Step-by-Step Workflows Across Platforms -->
-      <section id="workflows" aria-labelledby="workflows-heading" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-6">
-        <div>
-          <h2 id="workflows-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
-            5. Step-by-Step Workflows &amp; Copyable Commands
-          </h2>
-          <p class="text-sm text-slate-600 mt-0.5">
-            Practical instructions for Termux, Windows/Desktop browsers, and static hosting or Git workflows.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <!-- Workflow 1: Termux + Mobile Downloads -->
-          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5 flex flex-col justify-between space-y-4">
-            <div class="space-y-2">
-              <span class="text-xs font-semibold uppercase tracking-wider text-sky-700">Workflow A</span>
-              <h3 class="text-base font-bold text-slate-900">Termux &amp; Mobile Downloads</h3>
-              <ol class="list-decimal pl-4 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                <li>Go to <code class="font-mono text-xs">~/AI-Studio</code> and start a local Python server.</li>
-                <li>Open <code class="font-mono text-xs">http://localhost:8080/index.html</code> in your mobile browser.</li>
-                <li>Sync updates into <code class="font-mono text-xs">AI Studio Live</code> inside Downloads.</li>
-              </ol>
-            </div>
-            <pre class="bg-slate-900 text-slate-100 text-xs font-mono p-3.5 rounded-xl overflow-x-auto leading-relaxed">cd ~/AI-Studio
-python -m http.server 8080
-
-# In another session or after stopping (Ctrl+C):
-mkdir -p ~/storage/downloads/"AI Studio Live"
-cp ~/AI-Studio/*.html ~/storage/downloads/"AI Studio Live"/</pre>
-          </div>
-
-          <!-- Workflow 2: Windows PC / Desktop Browser -->
-          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5 flex flex-col justify-between space-y-4">
-            <div class="space-y-2">
-              <span class="text-xs font-semibold uppercase tracking-wider text-indigo-700">Workflow B</span>
-              <h3 class="text-base font-bold text-slate-900">Windows PC / Desktop</h3>
-              <ol class="list-decimal pl-4 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                <li>Copy <code class="font-mono text-xs">index.html</code>, <code class="font-mono text-xs">code-view.html</code>, and <code class="font-mono text-xs">studio-v2.html</code> to a folder like <code class="font-mono text-xs">C:\AI-Studio</code>.</li>
-                <li>Serve the folder with Python, Node.js, or VS Code Live Server.</li>
-                <li>Open <code class="font-mono text-xs">http://localhost:8080</code> in Chrome, Edge, or Firefox.</li>
-              </ol>
-            </div>
-            <pre class="bg-slate-900 text-slate-100 text-xs font-mono p-3.5 rounded-xl overflow-x-auto leading-relaxed">cd C:\AI-Studio
-python -m http.server 8080
-
-# Or with Node.js (no install needed):
-npx --yes serve -l 8080 .</pre>
-          </div>
-
-          <!-- Workflow 3: Static Hosting / GitHub -->
-          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5 flex flex-col justify-between space-y-4">
-            <div class="space-y-2">
-              <span class="text-xs font-semibold uppercase tracking-wider text-teal-700">Workflow C</span>
-              <h3 class="text-base font-bold text-slate-900">GitHub &amp; Static Hosting</h3>
-              <ol class="list-decimal pl-4 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                <li>Keep all three HTML files together in your repository root or project folder.</li>
-                <li>Commit and push changes to GitHub, or deploy to GitHub Pages / Netlify / Cloudflare Pages.</li>
-                <li>Switch between tools using the top navigation bar on any device.</li>
-              </ol>
-            </div>
-            <pre class="bg-slate-900 text-slate-100 text-xs font-mono p-3.5 rounded-xl overflow-x-auto leading-relaxed">cd ~/AI-Studio
-git status
-git add index.html code-view.html studio-v2.html
-git commit -m "Update AI Studio workspace tools"
-git push</pre>
-          </div>
-        </div>
-
-        <!-- Troubleshooting Box -->
-        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5 space-y-2">
-          <h3 class="text-sm sm:text-base font-semibold text-slate-900">Quick Troubleshooting Notes</h3>
-          <ul class="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700 leading-relaxed">
-            <li><strong>Top navigation links not opening another tool:</strong> Make sure <code class="font-mono text-xs">index.html</code>, <code class="font-mono text-xs">code-view.html</code>, and <code class="font-mono text-xs">studio-v2.html</code> sit in the exact same folder and open via a local server or host rather than an isolated single-file preview sandbox.</li>
-            <li><strong>Port 8080 already in use:</strong> Run <code class="font-mono text-xs">python -m http.server 8090</code> and open <code class="font-mono text-xs">http://localhost:8090</code>.</li>
-            <li><strong>Storage permission error in Termux:</strong> Run <code class="font-mono text-xs">termux-setup-storage</code> once and allow storage access so <code class="font-mono text-xs">~/storage/downloads/</code> is accessible.</li>
-          </ul>
-        </div>
-      </section>
-
-    </main>
-
-    <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 mt-auto">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-        <span>AI Studio — Cross-Platform Guide, APIs &amp; Integrations</span>
-        <span>Works on Termux, Desktop Browsers, Local Servers &amp; Static Hosts</span>
+    
+    <footer class="site-footer">
+      <span class="footer-copy">Copy Right @2026 Power by Kamran Khan Ai Studio</span>
+      <div class="footer-links">
+        <button type="button" class="footer-link" onclick="openPolicy('privacy')">Privacy Policy</button>
+        <button type="button" class="footer-link" onclick="openPolicy('security')">Security Policy</button>
+        <button type="button" class="footer-link" onclick="openPolicy('license')">License &amp; No-Copy</button>
+        <button type="button" class="footer-link" onclick="openPolicy('terms')">Terms</button>
       </div>
     </footer>
+
+    <div id="policyModal" class="policy-modal" onclick="closePolicyBackdrop(event)">
+      <div class="policy-box">
+        <div class="policy-head">
+          <span id="policyTitle">Security Policy</span>
+          <button type="button" class="toast-close-btn" onclick="closePolicy()">Close</button>
+        </div>
+        <div id="policyContent" class="policy-body"></div>
+      </div>
+    </div>
+
+    
+    <div id="driveModal" class="policy-modal" onclick="closeModalBackdrop(event, 'driveModal')">
+      <div class="policy-box">
+        <div class="policy-head">
+          <span>Google Drive — Get &amp; Save Files</span>
+          <button type="button" class="toast-close-btn" onclick="closeModal('driveModal')">Close</button>
+        </div>
+        <div class="modal-stack">
+          <div class="status-note">1. Pick a file from Drive / Device storage, or connect with a Google Drive OAuth token to upload directly to Drive.</div>
+          <input id="driveAccessTokenInput" type="password" class="modal-input" placeholder="Optional Google Drive Access Token (for direct Drive upload)" oninput="saveDriveConfig()" />
+          <input id="driveFileNameInput" type="text" class="modal-input" placeholder="File name (e.g. my-script.html)" />
+          <div class="modal-actions">
+            <button type="button" class="btn btn-drive" onclick="triggerDrivePicker()">Get File from Drive / Storage</button>
+            <button type="button" class="btn btn-run" onclick="saveToDriveOrExport()">Save to Drive / File</button>
+          </div>
+          <input id="drivePickerInput" type="file" style="display:none" onchange="handleDriveFilePicked(event)" />
+          <div id="driveStatus" class="status-note">Ready. Load a file from Drive/storage or save current editor code to Drive.</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="notesModal" class="policy-modal" onclick="closeModalBackdrop(event, 'notesModal')">
+      <div class="policy-box">
+        <div class="policy-head">
+          <span>Notepad &amp; Notebook</span>
+          <button type="button" class="toast-close-btn" onclick="closeModal('notesModal')">Close</button>
+        </div>
+        <div class="modal-stack">
+          <input id="noteTitleInput" type="text" class="modal-input" placeholder="Note / Notebook title (e.g. Fix Snippets, Ideas)" />
+          <textarea id="noteBodyInput" class="modal-textarea" placeholder="Write notes, code snippets, or notebook entries..."></textarea>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-notes" onclick="saveNoteEntry()">Save Note</button>
+            <button type="button" class="btn" onclick="loadCurrentCodeIntoNote()">From Editor</button>
+            <button type="button" class="btn btn-run" onclick="sendNoteToEditor()">Send to Editor</button>
+            <button type="button" class="btn" onclick="downloadNoteTxt()">Save .TXT</button>
+            <button type="button" class="btn" onclick="shareNoteText()">Share Note</button>
+          </div>
+          <div id="notesStatus" class="status-note">Saved notes stay in your browser Notebook.</div>
+          <div id="savedNotesList" class="note-list"></div>
+        </div>
+      </div>
+    </div>
+
   </div>
+  <script>
+    
+    const NOTES_STORAGE_KEY = "ai_studio_notebook_v1";
+    const DRIVE_TOKEN_KEY = "ai_studio_gdrive_token_v1";
+
+    function openDriveModal() {
+      const tokenEl = document.getElementById("driveAccessTokenInput");
+      const nameEl = document.getElementById("driveFileNameInput");
+      if (tokenEl) tokenEl.value = localStorage.getItem(DRIVE_TOKEN_KEY) || "";
+      const codeEl = document.getElementById("codeInput");
+      const sample = codeEl ? codeEl.value : "";
+      const isHtml = typeof isMarkupOrWeb === "function" ? isMarkupOrWeb(sample) : false;
+      if (nameEl && !nameEl.value) {
+        nameEl.value = isHtml ? "studio-code.html" : "studio-notes.txt";
+      }
+      openModal("driveModal");
+    }
+
+    function saveDriveConfig() {
+      const tokenEl = document.getElementById("driveAccessTokenInput");
+      if (tokenEl) {
+        localStorage.setItem(DRIVE_TOKEN_KEY, tokenEl.value.trim());
+      }
+    }
+
+    function triggerDrivePicker() {
+      const picker = document.getElementById("drivePickerInput");
+      if (picker) picker.click();
+    }
+
+    function handleDriveFilePicked(e) {
+      const file = e.target.files && e.target.files[0];
+      const statusEl = document.getElementById("driveStatus");
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const text = ev.target.result || "";
+        const codeEl = document.getElementById("codeInput");
+        if (codeEl) {
+          codeEl.value = text;
+          if (typeof onCodeChange === "function") onCodeChange();
+        } else {
+          const noteBody = document.getElementById("noteBodyInput");
+          const noteTitle = document.getElementById("noteTitleInput");
+          if (noteTitle && !noteTitle.value) noteTitle.value = file.name;
+          if (noteBody) noteBody.value = text;
+        }
+        const nameEl = document.getElementById("driveFileNameInput");
+        if (nameEl) nameEl.value = file.name;
+        if (statusEl) statusEl.textContent = `Loaded "${file.name}" into editor.`;
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    async function saveToDriveOrExport() {
+      const statusEl = document.getElementById("driveStatus");
+      const token = (document.getElementById("driveAccessTokenInput")?.value || localStorage.getItem(DRIVE_TOKEN_KEY) || "").trim();
+      const rawName = (document.getElementById("driveFileNameInput")?.value || "studio-code.txt").trim();
+      const fileName = rawName || "studio-code.txt";
+      const codeEl = document.getElementById("codeInput");
+      const noteBodyEl = document.getElementById("noteBodyInput");
+      const content = codeEl ? codeEl.value : (noteBodyEl ? noteBodyEl.value : "");
+
+      if (!token) {
+        const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        if (statusEl) statusEl.textContent = `Downloaded "${fileName}" — pick Google Drive in your device save/file sheet to store it in Drive.`;
+        return;
+      }
+
+      try {
+        if (statusEl) statusEl.textContent = `Uploading "${fileName}" to Google Drive...`;
+        const boundary = "-------ai_studio_boundary_" + Date.now();
+        const metadata = JSON.stringify({ name: fileName, mimeType: "text/plain" });
+        const multipartBody =
+          `--${boundary}\r\n` +
+          `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+          `${metadata}\r\n` +
+          `--${boundary}\r\n` +
+          `Content-Type: text/plain; charset=UTF-8\r\n\r\n` +
+          `${content}\r\n` +
+          `--${boundary}--`;
+
+        const res = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": `multipart/related; boundary=${boundary}`
+          },
+          body: multipartBody
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || `Drive upload HTTP ${res.status}`);
+        }
+        if (statusEl) statusEl.textContent = `Saved to Google Drive: "${data.name || fileName}".`;
+      } catch (err) {
+        if (statusEl) statusEl.textContent = "Drive upload error: " + err.message;
+      }
+    }
+
+    function getNotes() {
+      try {
+        const raw = localStorage.getItem(NOTES_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function setNotes(list) {
+      localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(list.slice(0, 30)));
+      renderNotesList();
+    }
+
+    function renderNotesList() {
+      const listEl = document.getElementById("savedNotesList");
+      if (!listEl) return;
+      const notes = getNotes();
+      if (!notes.length) {
+        listEl.innerHTML = '<div class="status-note">No saved notebook entries yet.</div>';
+        return;
+      }
+      listEl.innerHTML = notes.map((n, idx) => {
+        const safeTitle = String(n.title || "Untitled Note").replace(/</g, "&lt;");
+        const safeTime = String(n.updated || "").replace(/</g, "&lt;");
+        return `<div class="note-item">
+          <div class="note-meta"><strong>${safeTitle}</strong> · ${safeTime}</div>
+          <div class="note-btns">
+            <button type="button" class="btn" onclick="openSavedNote(${idx})">Open</button>
+            <button type="button" class="btn" onclick="deleteSavedNote(${idx})">Del</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function openNotesModal() {
+      const noteBodyEl = document.getElementById("noteBodyInput");
+      const codeEl = document.getElementById("codeInput");
+      if (noteBodyEl && !noteBodyEl.value && codeEl) {
+        noteBodyEl.value = codeEl.value;
+      }
+      renderNotesList();
+      openModal("notesModal");
+    }
+
+    function loadCurrentCodeIntoNote() {
+      const codeEl = document.getElementById("codeInput");
+      const noteBodyEl = document.getElementById("noteBodyInput");
+      const statusEl = document.getElementById("notesStatus");
+      if (codeEl && noteBodyEl) {
+        noteBodyEl.value = codeEl.value;
+        if (statusEl) statusEl.textContent = "Copied current editor content into Notepad.";
+      }
+    }
+
+    function saveNoteEntry() {
+      const titleEl = document.getElementById("noteTitleInput");
+      const bodyEl = document.getElementById("noteBodyInput");
+      const statusEl = document.getElementById("notesStatus");
+      const title = (titleEl?.value || "").trim() || "Note " + (getNotes().length + 1);
+      const body = bodyEl?.value || "";
+      const notes = getNotes();
+      notes.unshift({
+        title,
+        body,
+        updated: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      setNotes(notes);
+      if (statusEl) statusEl.textContent = `Saved "${title}" to Notebook.`;
+    }
+
+    function openSavedNote(idx) {
+      const notes = getNotes();
+      const item = notes[idx];
+      if (!item) return;
+      document.getElementById("noteTitleInput").value = item.title || "";
+      document.getElementById("noteBodyInput").value = item.body || "";
+      document.getElementById("notesStatus").textContent = `Loaded "${item.title}".`;
+    }
+
+    function deleteSavedNote(idx) {
+      const notes = getNotes();
+      notes.splice(idx, 1);
+      setNotes(notes);
+    }
+
+    function sendNoteToEditor() {
+      const body = document.getElementById("noteBodyInput")?.value || "";
+      const codeEl = document.getElementById("codeInput");
+      const statusEl = document.getElementById("notesStatus");
+      if (codeEl) {
+        codeEl.value = body;
+        if (typeof onCodeChange === "function") onCodeChange();
+        closeModal("notesModal");
+      } else if (statusEl) {
+        statusEl.textContent = "Open an editor tab (Tool 1, Tool 2, or Tool 3) to send text directly into code.";
+      }
+    }
+
+    function downloadNoteTxt() {
+      const title = (document.getElementById("noteTitleInput")?.value || "notebook-note").trim().replace(/[^a-zA-Z0-9_-]+/g, "-");
+      const body = document.getElementById("noteBodyInput")?.value || "";
+      const blob = new Blob([body], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${title || "notebook-note"}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    async function shareNoteText() {
+      const title = (document.getElementById("noteTitleInput")?.value || "Notebook Note").trim();
+      const body = document.getElementById("noteBodyInput")?.value || "";
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, text: body });
+          return;
+        } catch (_) {}
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(body);
+        alert("Note copied to clipboard.");
+      } else {
+        prompt("Copy note:", body);
+      }
+    }
+
+    
+    const ALLOWED_HOSTS = ["localhost", "127.0.0.1", ""];
+
+    const POLICY_TEXTS = {
+      privacy: {
+        title: "Privacy Policy — Kamran Khan Ai Studio",
+        body: "Copy Right @2026 Power by Kamran Khan Ai Studio.\n\n- Code edits, notes/notebook entries, and draft snippets are stored locally in your browser (localStorage) for quick recovery.\n- Each user enters their own API key or Drive token locally in browser storage; keys are used only when you run an AI or Drive action.\n- No mandatory account registration or external tracking is required for core code editing and preview."
+      },
+      security: {
+        title: "Security Policy — Kamran Khan Ai Studio",
+        body: "Copy Right @2026 Power by Kamran Khan Ai Studio.\n\n- Unauthorized copying, scraping, cloning, extracting, or redistributing this system or its repository files is strictly prohibited.\n- Live HTML/JS previews run inside a sandboxed iframe to isolate previewed code from the main editor shell.\n- Domain/origin guard checks the current host and alerts if opened on an unrecognized external host.\n- Keep your personal API keys and Drive tokens private and clear browser storage if using a shared device."
+      },
+      license: {
+        title: "Proprietary License & Anti-Copy Notice",
+        body: "Copy Right @2026 Power by Kamran Khan Ai Studio. All Rights Reserved.\n\n- Proprietary Software: Unauthorized extraction, duplication, mirroring, commercial resale, or third-party hosting without written authorization from Kamran Khan Ai Studio is forbidden.\n- Note: In public browser code, strict anti-copy/anti-extraction protection is strongest when paired with private/restricted hosting, access controls, and server/backend checks."
+      },
+      terms: {
+        title: "Terms & Usage — Kamran Khan Ai Studio",
+        body: "Copy Right @2026 Power by Kamran Khan Ai Studio.\n\n- Use this studio responsibly for authorized testing, editing, saving, and sharing code.\n- Always back up important files locally before clearing or overwriting work."
+      }
+    };
+
+    function openPolicy(key) {
+      const item = POLICY_TEXTS[key] || POLICY_TEXTS.security;
+      document.getElementById("policyTitle").textContent = item.title;
+      document.getElementById("policyContent").textContent = item.body;
+      document.getElementById("policyModal").classList.add("open");
+    }
+
+    function closePolicy() {
+      document.getElementById("policyModal").classList.remove("open");
+    }
+
+    function closePolicyBackdrop(e) {
+      if (e.target && e.target.id === "policyModal") closePolicy();
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("open");
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("open");
+    }
+
+    function closeModalBackdrop(e, id) {
+      if (e.target && e.target.id === id) closeModal(id);
+    }
+
+    function enforceOriginGuard() {
+      const host = (window.location && window.location.hostname) || "";
+      const isAllowed = ALLOWED_HOSTS.includes(host) || host.endsWith(".github.io");
+      if (!isAllowed) {
+        console.warn("Unauthorized host detected:", host);
+      }
+    }
+
+    
+    let deferredInstallPrompt = null;
+    let installToastTimer = null;
+
+    function isStandaloneApp() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function showTransientInstallToast() {
+      if (isStandaloneApp()) return;
+      if (localStorage.getItem('ai_studio_install_prompt_handled') === '1') return;
+      const toast = document.getElementById('installNowToast');
+      if (!toast) return;
+      toast.classList.add('show');
+      clearTimeout(installToastTimer);
+      installToastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    function dismissInstallToast() {
+      const toast = document.getElementById('installNowToast');
+      if (toast) toast.classList.remove('show');
+      clearTimeout(installToastTimer);
+      localStorage.setItem('ai_studio_install_prompt_handled', '1');
+    }
+
+    async function allowInstallNow() {
+      localStorage.setItem('ai_studio_install_prompt_handled', '1');
+      const toast = document.getElementById('installNowToast');
+      if (toast) toast.classList.remove('show');
+      clearTimeout(installToastTimer);
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice.catch(() => {});
+        deferredInstallPrompt = null;
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      showTransientInstallToast();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      localStorage.setItem('ai_studio_install_prompt_handled', '1');
+      const toast = document.getElementById('installNowToast');
+      if (toast) toast.classList.remove('show');
+    });
+
+    window.addEventListener('load', () => {
+      if (typeof enforceOriginGuard === 'function') enforceOriginGuard();
+      if (typeof renderNotesList === 'function') renderNotesList();
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+      setTimeout(showTransientInstallToast, 250);
+    });
+
+  </script>
 </body>
 </html>
