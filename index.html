@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Universal Live Code Studio + GitHub & AI Agent</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    html, body { height: 100dvh; width: 100%; overflow: hidden; background-color: #0b1120; color: #f8fafc; display: flex; flex-direction: column; }
+
+    /* 3 Tools Top Switcher Bar */
+    .top-tools-nav { display: flex; gap: 6px; padding: 5px 10px; background: #090d16; border-bottom: 1px solid #334155; align-items: center; overflow-x: auto; scrollbar-width: none; flex-shrink: 0; }
+    .top-tools-nav::-webkit-scrollbar { display: none; }
+    .tool-link { text-decoration: none; padding: 4px 10px; border-radius: 5px; font-size: 11px; font-weight: 600; color: #cbd5e1; background: #1e293b; border: 1px solid #334155; white-space: nowrap; }
+    .tool-link.active { background: #0284c7; color: #ffffff; border-color: #38bdf8; }
+
+    header { background-color: #1e293b; padding: 5px 10px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; gap: 6px; flex-shrink: 0; }
+    .brand { font-size: 13px; font-weight: 700; color: #38bdf8; white-space: nowrap; }
+    .toolbar { display: flex; gap: 4px; align-items: center; overflow-x: auto; scrollbar-width: none; }
+    .toolbar::-webkit-scrollbar { display: none; }
+    button, select, input, textarea { background-color: #334155; color: #f8fafc; border: 1px solid #475569; padding: 4px 7px; border-radius: 4px; font-size: 11px; cursor: pointer; white-space: nowrap; outline: none; }
+    input, textarea { cursor: text; white-space: normal; }
+    button:hover { background-color: #475569; }
+    button.btn-run { background-color: #0284c7; border-color: #0369a1; font-weight: 600; }
+    button.btn-save { background-color: #16a34a; border-color: #15803d; font-weight: 600; }
+    button.btn-gh { background-color: #6d28d9; border-color: #5b21b6; font-weight: 600; }
+    button.btn-ai { background-color: #059669; border-color: #047857; font-weight: 600; }
+    button.btn-clear { background-color: #dc2626; border-color: #b91c1c; }
+
+    .workspace { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
+    .pane { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+    #topPane { flex: 0.72; }
+    #bottomPane { flex: 1.28; }
+    .pane-bar { background-color: #1e293b; padding: 0 8px; height: 26px; border-top: 1px solid #334155; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+    .tabs { display: flex; height: 100%; }
+    .tab-btn { background: transparent; border: none; border-bottom: 2px solid transparent; border-radius: 0; color: #94a3b8; font-size: 11px; font-weight: 600; padding: 0 9px; height: 100%; }
+    .tab-btn.active { color: #38bdf8; border-bottom-color: #38bdf8; background-color: #0f172a; }
+    .status-tag { font-size: 10px; color: #4ade80; background: #0f172a; padding: 1px 6px; border-radius: 3px; white-space: nowrap; }
+    .editor-wrapper { flex: 1; position: relative; display: flex; min-height: 0; }
+    textarea.code-area { width: 100%; height: 100%; background-color: #090d16; color: #e2e8f0; border: none; padding: 8px 10px; font-family: 'Consolas', 'Courier New', monospace; font-size: 12px; line-height: 1.35; resize: none; outline: none; tab-size: 2; display: none; }
+    textarea.code-area.active { display: block; }
+    .resizer { height: 5px; background-color: #334155; cursor: row-resize; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
+    .resizer::after { content: "•••"; color: #94a3b8; font-size: 8px; letter-spacing: 2px; line-height: 1; }
+    .preview-box { flex: 1; display: flex; flex-direction: column; background-color: #ffffff; position: relative; min-height: 0; overflow: hidden; }
+    iframe#previewFrame { width: 100%; height: 100%; flex: 1; border: none; background-color: #ffffff; display: block; }
+    .console-panel { background-color: #020617; color: #4ade80; font-family: monospace; font-size: 11px; padding: 5px 10px; max-height: 75px; overflow-y: auto; border-top: 1px solid #334155; display: none; white-space: pre-wrap; flex-shrink: 0; }
+    .console-panel.show { display: block; }
+
+    /* Modals (GitHub & AI Agent) */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88); display: none; justify-content: center; align-items: center; z-index: 999; padding: 8px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: #1e293b; border: 1px solid #475569; border-radius: 8px; width: 100%; max-width: 640px; max-height: 92dvh; display: flex; flex-direction: column; overflow: hidden; }
+    .modal-head { padding: 8px 12px; background: #0f172a; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: #38bdf8; }
+    .modal-body { padding: 10px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 12px; }
+    .section-box { background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .section-title { color: #94a3b8; font-size: 11px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+    .gh-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .gh-row input { flex: 1; min-width: 120px; }
+    .cmd-box { background: #090d16; border: 1px solid #334155; border-radius: 5px; padding: 6px 8px; font-family: monospace; font-size: 11px; color: #4ade80; display: flex; justify-content: space-between; align-items: center; gap: 8px; word-break: break-all; }
+    .list-box { display: flex; flex-direction: column; gap: 4px; max-height: 140px; overflow-y: auto; border: 1px solid #334155; border-radius: 5px; padding: 5px; background: #090d16; }
+    .list-item { display: flex; justify-content: space-between; align-items: center; padding: 4px 7px; background: #1e293b; border-radius: 4px; gap: 6px; }
+    .item-main { font-weight: 600; color: #f8fafc; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .item-sub { font-size: 10px; color: #94a3b8; }
+    .badge-new { background: #15803d; color: #dcfce7; font-size: 9px; padding: 1px 5px; border-radius: 3px; font-weight: 700; }
+    .badge-rep { background: #b45309; color: #fef3c7; font-size: 9px; padding: 1px 5px; border-radius: 3px; font-weight: 700; }
+    .gh-log { background: #020617; color: #cbd5e1; font-family: monospace; font-size: 11px; padding: 6px 8px; border-radius: 4px; max-height: 85px; overflow-y: auto; white-space: pre-wrap; border: 1px solid #334155; }
+  </style>
+</head>
+<body>
+  <!-- 3 Tools Top Switcher -->
+  <nav class="top-tools-nav">
+    <a class="tool-link active" href="index.html">⚡ Tool 1: Live + GitHub + AI</a>
+    <a class="tool-link" href="code-view.html">🖥 Tool 2: Code View</a>
+    <a class="tool-link" href="studio-v2.html">🚀 Tool 3: Studio v2</a>
+  </nav>
+
+  <header>
+    <div class="brand">⚡ Live Studio</div>
+    <div class="toolbar">
+      <select id="engineMode" onchange="switchEngine()">
+        <option value="all">Single Box</option>
+        <option value="split">HTML+CSS+JS</option>
+        <option value="java">Java</option>
+        <option value="python">Python</option>
+      </select>
+      <button class="btn-run" onclick="executeCode()">▶ Run</button>
+      <button class="btn-ai" onclick="openAIModal()">✨ AI Agent</button>
+      <button class="btn-gh" onclick="openGHModal()" id="ghHeaderBtn">🐙 GitHub</button>
+      <button class="btn-save" onclick="saveToSD()">💾 Save SD</button>
+      <button onclick="downloadFile()">⬇ Down</button>
+      <button onclick="openPopup()">⛶ Full</button>
+      <button onclick="copyFullHTML()">📋 Copy</button>
+      <button class="btn-clear" onclick="clearAll()">✕</button>
+    </div>
+  </header>
+
+  <div class="workspace" id="workspace">
+    <div class="pane" id="topPane">
+      <div class="pane-bar">
+        <div class="tabs" id="tabBar">
+          <button class="tab-btn active" id="tab-all" onclick="selectTab('all')">Code</button>
+          <button class="tab-btn" id="tab-html" onclick="selectTab('html')" style="display:none;">HTML</button>
+          <button class="tab-btn" id="tab-css" onclick="selectTab('css')" style="display:none;">CSS</button>
+          <button class="tab-btn" id="tab-js" onclick="selectTab('js')" style="display:none;">JS</button>
+        </div>
+        <span class="status-tag" id="syncStatus">Auto-Fit ON</span>
+      </div>
+      <div class="editor-wrapper">
+        <textarea id="code-all" class="code-area active" spellcheck="false" placeholder="Yahan code paste karein..."></textarea>
+        <textarea id="code-html" class="code-area" spellcheck="false" placeholder="HTML code..."></textarea>
+        <textarea id="code-css" class="code-area" spellcheck="false" placeholder="CSS code..."></textarea>
+        <textarea id="code-js" class="code-area" spellcheck="false" placeholder="JS code..."></textarea>
+      </div>
+    </div>
+
+    <div class="resizer" id="resizer" title="Drag up/down"></div>
+
+    <div class="pane" id="bottomPane">
+      <div class="pane-bar">
+        <span style="font-size:11px; font-weight:600; color:#94a3b8;">LIVE PREVIEW</span>
+        <span style="font-size:10px; color:#38bdf8;" id="renderTime">Ready</span>
+      </div>
+      <div class="preview-box">
+        <iframe id="previewFrame" sandbox="allow-scripts allow-modals allow-forms allow-popups allow-same-origin"></iframe>
+        <div id="consoleOutput" class="console-panel"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= AI AGENT MODAL ================= -->
+  <div class="modal-backdrop" id="aiModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span>✨ AI Code Agent (GitHub Repo • Create • Edit • Fix)</span>
+        <button onclick="closeAIModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- 1. Gemini API Key -->
+        <div class="section-box">
+          <div class="section-title">1. Google Gemini API Key (Saved in Browser)</div>
+          <div class="gh-row">
+            <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." />
+            <button class="btn-save" onclick="saveGeminiKey()">Save Key</button>
+          </div>
+        </div>
+
+        <!-- 2. GitHub Repo Loader for AI -->
+        <div class="section-box">
+          <div class="section-title">2. GitHub Repo Link / Clone Files into Editor</div>
+          <div class="gh-row">
+            <input type="text" id="aiRepoUrlInput" placeholder="https://github.com/user/repo ya user/repo" />
+            <button class="btn-run" onclick="aiFetchRepoTree()">📥 Load Repo</button>
+          </div>
+          <div class="list-box" id="aiRepoFilesList">
+            <div class="item-sub">Repo link dein aur "Load Repo" dabayein taake files open kar sakein.</div>
+          </div>
+        </div>
+
+        <!-- 3. Create / Edit / Fix Prompt -->
+        <div class="section-box">
+          <div class="section-title">
+            <span>3. AI Instruction (Create / Edit / Fix)</span>
+            <span id="aiActiveFileTag" style="color:#38bdf8;font-size:10px;">File: index.html</span>
+          </div>
+          <textarea id="aiPromptInput" rows="3" style="width:100%;background:#090d16;color:#f8fafc;border:1px solid #334155;border-radius:5px;padding:7px;font-size:12px;" placeholder="Misal: Is code mein WhatsApp button add karo, ya responsive table banao..."></textarea>
+          <div class="gh-row">
+            <button class="btn-run" onclick="runAIAgent('create')">➕ Create New</button>
+            <button class="btn-gh" onclick="runAIAgent('edit')">✏️ Edit Code</button>
+            <button class="btn-clear" onclick="runAIAgent('fix')">🛠 Fix Bugs</button>
+            <button class="btn-save" onclick="aiPushCurrentToGitHub()">⬆ Push to Repo</button>
+          </div>
+        </div>
+
+        <div class="gh-log" id="aiLog">AI Agent Ready. Gemini API key save karein ya GitHub repo load karein.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= GITHUB DESKTOP MODAL ================= -->
+  <div class="modal-backdrop" id="ghModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="ghModalTitle">🐙 GitHub Desktop Mode</span>
+        <button onclick="closeGHModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="section-box">
+          <div class="section-title">1. GitHub Account (Personal Access Token)</div>
+          <div class="gh-row">
+            <input type="password" id="ghTokenInput" placeholder="ghp_xxxxxxxxxxxx" />
+            <button class="btn-run" onclick="ghLogin()">Login & Repos</button>
+            <button class="btn-clear" onclick="ghLogout()">Logout</button>
+          </div>
+        </div>
+
+        <div class="section-box">
+          <div class="section-title">
+            <span>2. Target Repository & Clone Command</span>
+            <div class="gh-row">
+              <input type="text" id="newRepoName" placeholder="new-repo-name" style="min-width:105px; padding:2px 6px;" />
+              <button class="btn-save" onclick="createNewRepo()">+ Create Repo</button>
+            </div>
+          </div>
+          <div class="gh-row">
+            <input type="text" id="ghRepoInput" placeholder="username/repo ya https://github.com/user/repo.git" oninput="updateCloneCommands()" />
+            <select id="cloneType" onchange="updateCloneCommands()">
+              <option value="git">git clone</option>
+              <option value="gh">gh repo clone</option>
+              <option value="cdclone">git clone + cd</option>
+            </select>
+          </div>
+          <div class="cmd-box">
+            <span id="cloneCmdText">git clone https://github.com/octocat/Hello-World.git</span>
+            <button class="btn-run" onclick="copyCloneCmd()">Copy Cmd</button>
+          </div>
+          <div class="list-box" id="repoListBox">
+            <div class="item-sub">Token se login karein taake aapki repositories yahan aa jayein.</div>
+          </div>
+        </div>
+
+        <div class="section-box">
+          <div class="section-title">
+            <span>3. Batch Upload & Replace Files (<span id="stagedCount">0</span> files)</span>
+            <div class="gh-row">
+              <input type="file" id="multiFilePicker" multiple style="display:none;" onchange="stagePickedFiles(this.files)" />
+              <input type="file" id="folderPicker" webkitdirectory directory multiple style="display:none;" onchange="stagePickedFiles(this.files)" />
+              <button class="btn-run" onclick="document.getElementById('multiFilePicker').click()">+ Pick Files</button>
+              <button onclick="document.getElementById('folderPicker').click()">+ Folder</button>
+              <button class="btn-save" onclick="stageCurrentEditorFile()">+ Add Editor File</button>
+              <button class="btn-clear" onclick="clearStagedFiles()">Clear List</button>
+            </div>
+          </div>
+
+          <div class="gh-row">
+            <input type="text" id="currentEditorPath" value="index.html" placeholder="Editor file path (e.g. index.html or js/app.js)" style="max-width:210px;" />
+            <input type="text" id="targetSubfolder" placeholder="Optional prefix folder (e.g. src/)" style="max-width:160px;" />
+          </div>
+
+          <div class="list-box" id="stagedFilesList">
+            <div class="item-sub">Ek sath multiple files pick karein ya "+ Add Editor File" dabayein. Existing files automatically REPLACE hongi.</div>
+          </div>
+
+          <div class="gh-row">
+            <input type="text" id="batchCommitMsg" value="Batch upload & replace via Live Studio" placeholder="Commit message" />
+            <button class="btn-gh" onclick="pushAllStagedFiles()" id="pushBatchBtn">⬆ Commit & Push All</button>
+          </div>
+        </div>
+
+        <div class="gh-log" id="ghLog">Ready.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const codeAll = document.getElementById('code-all');
+    const codeHtml = document.getElementById('code-html');
+    const codeCss = document.getElementById('code-css');
+    const codeJs = document.getElementById('code-js');
+    const previewFrame = document.getElementById('previewFrame');
+    const consoleOutput = document.getElementById('consoleOutput');
+    const engineMode = document.getElementById('engineMode');
+    const syncStatus = document.getElementById('syncStatus');
+    const renderTime = document.getElementById('renderTime');
+    let timer;
+    let ghUser = localStorage.getItem('gh_user') || '';
+    let ghToken = localStorage.getItem('gh_token') || '';
+    let geminiKey = localStorage.getItem('gemini_api_key') || '';
+    let stagedFiles = [];
+    let aiCurrentRepoSlug = '';
+
+    codeAll.value = `<!DOCTYPE html>
+<html>
+<head>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: linear-gradient(135deg, #0f172a, #1e293b); color: white; display: flex; justify-content: center; align-items: center; min-height: 100%; padding: 12px; }
+  .box { background: rgba(255, 255, 255, 0.08); padding: 16px 20px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15); text-align: center; max-width: 360px; width: 100%; }
+  h2 { font-size: 16px; margin-bottom: 6px; }
+  p { font-size: 12px; color: #cbd5e1; }
+  button { margin-top: 10px; padding: 7px 14px; background: #38bdf8; color: #0f172a; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <h2>Live Design Preview Ready!</h2>
+    <p>Upar wale box mein code paste karein ya ✨ AI Agent se code Create / Edit / Fix karein.</p>
+    <button onclick="document.querySelector('h2').innerText = 'JS Working ✔'">Test JS</button>
+  </div>
+</body>
+</html>`;
+
+    codeHtml.value = `<div class="card"><h2>3-Tab Mode</h2><button onclick="sayHi()">Test</button></div>`;
+    codeCss.value = `body{font-family:sans-serif;display:flex;justify-content:center;align-items:center;height:100%;margin:0;background:#f1f5f9}.card{background:#fff;padding:16px;border-radius:8px;text-align:center}button{background:#0284c7;color:#fff;border:none;padding:6px 12px;border-radius:4px;margin-top:8px}`;
+    codeJs.value = `function sayHi(){alert('Working!')}`;
+
+    [codeAll, codeHtml, codeCss, codeJs].forEach(area => {
+      area.addEventListener('input', () => {
+        const mode = engineMode.value;
+        if (mode === 'all' || mode === 'split') {
+          clearTimeout(timer);
+          timer = setTimeout(executeCode, 180);
+        }
+      });
+      area.addEventListener('keydown', function(e) {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          const s = this.selectionStart, end = this.selectionEnd;
+          this.value = this.value.substring(0, s) + "  " + this.value.substring(end);
+          this.selectionStart = this.selectionEnd = s + 2;
+        }
+      });
+    });
+
+    function switchEngine() {
+      const mode = engineMode.value;
+      const tabAll = document.getElementById('tab-all');
+      const tabHtml = document.getElementById('tab-html');
+      const tabCss = document.getElementById('tab-css');
+      const tabJs = document.getElementById('tab-js');
+      consoleOutput.classList.remove('show');
+
+      if (mode === 'split') {
+        tabAll.style.display = 'none';
+        tabHtml.style.display = tabCss.style.display = tabJs.style.display = 'inline-block';
+        selectTab('html');
+        syncStatus.textContent = 'Auto-Fit ON';
+        executeCode();
+      } else {
+        tabAll.style.display = 'inline-block';
+        tabHtml.style.display = tabCss.style.display = tabJs.style.display = 'none';
+        selectTab('all');
+        if (mode === 'all') {
+          syncStatus.textContent = 'Auto-Fit ON';
+          executeCode();
+        } else {
+          syncStatus.textContent = 'Click ▶ Run';
+          consoleOutput.classList.add('show');
+          consoleOutput.textContent = `${mode.toUpperCase()} ready. Paste & click ▶ Run.`;
+        }
+      }
+    }
+
+    function selectTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.code-area').forEach(a => a.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      document.getElementById('code-' + tabName).classList.add('active');
+    }
+
+    function injectAutoFit(htmlStr) {
+      const fitStyle = `<style id="autoFitStyle">html,body{max-width:100%!important;overflow-x:auto!important;}</style>`;
+      const fitScript = `<script>(function(){function fit(){const b=document.body;if(!b)return;const cw=b.parentElement?b.parentElement.clientWidth:window.innerWidth;const ch=b.parentElement?b.parentElement.clientHeight:window.innerHeight;b.style.transform='scale(1)';b.style.transformOrigin='top left';const sw=b.scrollWidth,sh=b.scrollHeight;if(sw>cw||sh>ch){const s=Math.min(cw/Math.max(sw,1),ch/Math.max(sh,1),1);b.style.transform='scale('+s+')';b.style.width=(100/s)+'%';b.style.height=(100/s)+'%';}}window.addEventListener('load',fit);setTimeout(fit,80);})();<\/script>`;
+      if (/<\/body>/i.test(htmlStr)) {
+        return htmlStr.replace(/<\/body>/i, fitStyle + fitScript + '</body>');
+      }
+      return htmlStr + fitStyle + fitScript;
+    }
+
+    function getCleanCode() {
+      const mode = engineMode.value;
+      if (mode === 'split') {
+        return `<!DOCTYPE html>\n<html>\n<head>\n<meta charset="UTF-8">\n<style>\n${codeCss.value}\n</style>\n</head>\n<body>\n${codeHtml.value}\n<script>\n${codeJs.value}\n<\/script>\n</body>\n</html>`;
+      }
+      return codeAll.value;
+    }
+
+    function buildCombinedHTML() {
+      const mode = engineMode.value;
+      let raw = '';
+      if (mode === 'split') {
+        raw = getCleanCode();
+      } else {
+        const input = codeAll.value.trim();
+        if (input && !input.includes('<') && input.includes('{') && input.includes('}')) {
+          raw = `<style>${input}</style><div style="padding:12px;font-family:sans-serif;font-size:13px;">CSS Applied.</div>`;
+        } else if (input && !input.includes('<') && (input.includes('console.log') || input.includes('function') || input.includes('const ') || input.includes('let ') || input.includes('var '))) {
+          raw = `<div style="background:#090d16;color:#38bdf8;font-family:monospace;padding:12px;font-size:12px;"><pre id="jsOut" style="color:#4ade80;margin:0;"></pre></div><script>const jsOut=document.getElementById('jsOut');console.log=(...a)=>{jsOut.textContent+=a.map(x=>typeof x==='object'?JSON.stringify(x,null,2):x).join(' ')+'\\n'};try{${input}}catch(e){jsOut.style.color='#f87171';jsOut.textContent=e.toString()}<\/script>`;
+        } else {
+          raw = input;
+        }
+      }
+      return raw ? injectAutoFit(raw) : '';
+    }
+
+    function executeCode() {
+      const mode = engineMode.value;
+      if (mode === 'all' || mode === 'split') {
+        previewFrame.srcdoc = buildCombinedHTML();
+        renderTime.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      } else {
+        runCloudCompiler(mode);
+      }
+    }
+
+    async function runCloudCompiler(lang) {
+      const source = codeAll.value.trim();
+      if (!source) return;
+      const versions = { java: '15.0.2', python: '3.10.0' };
+      const filenames = { java: 'Main.java', python: 'main.py' };
+      consoleOutput.classList.add('show');
+      consoleOutput.style.color = '#38bdf8';
+      consoleOutput.textContent = `Running ${lang.toUpperCase()}...`;
+      renderTime.textContent = 'Running...';
+      try {
+        const res = await fetch('https://emkc.org/api/v2/piston/execute', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ language: lang, version: versions[lang], files: [{ name: filenames[lang], content: source }] })
+        });
+        const data = await res.json();
+        const out = data.run ? (data.run.output || 'Done (No output).') : 'Error.';
+        const ok = data.run && data.run.code === 0;
+        consoleOutput.style.color = ok ? '#4ade80' : '#f87171';
+        consoleOutput.textContent = out;
+        previewFrame.srcdoc = `<pre style="background:#090d16;color:${ok?'#f8fafc':'#f87171'};font-family:monospace;font-size:13px;padding:12px;margin:0;white-space:pre-wrap;">${out.replace(/</g,'&lt;')}</pre>`;
+        renderTime.textContent = 'Done ✔';
+      } catch (e) {
+        consoleOutput.style.color = '#f87171';
+        consoleOutput.textContent = e.message;
+        renderTime.textContent = 'Error';
+      }
+    }
+
+    function getDefaultExt() {
+      const m = engineMode.value;
+      if (m === 'java') return 'Main.java';
+      if (m === 'python') return 'main.py';
+      return document.getElementById('currentEditorPath').value.trim() || 'index.html';
+    }
+
+    async function saveToSD() {
+      const content = getCleanCode();
+      const suggestedName = prompt('File ka naam likhein (SD Storage mein save ke liye):', getDefaultExt());
+      if (!suggestedName) return;
+      if ('showSaveFilePicker' in window) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: suggestedName,
+            types: [{ description: 'Code / Web File', accept: { 'text/plain': ['.html', '.htm', '.css', '.js', '.java', '.py', '.txt'] } }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(content);
+          await writable.close();
+          renderTime.textContent = 'Saved SD ✔';
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+      triggerDownload(content, suggestedName);
+    }
+
+    function downloadFile() {
+      const name = prompt('Download file name:', getDefaultExt());
+      if (!name) return;
+      triggerDownload(getCleanCode(), name);
+    }
+
+    function triggerDownload(content, filename) {
+      const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      renderTime.textContent = 'Downloaded ✔';
+    }
+
+    function openPopup() {
+      const win = window.open('', '_blank');
+      win.document.write(buildCombinedHTML());
+      win.document.close();
+    }
+
+    function copyFullHTML() {
+      navigator.clipboard.writeText(getCleanCode());
+      renderTime.textContent = 'Copied ✔';
+    }
+
+    function clearAll() {
+      if (engineMode.value === 'split') { codeHtml.value = codeCss.value = codeJs.value = ''; }
+      else { codeAll.value = ''; }
+      previewFrame.srcdoc = '';
+      consoleOutput.textContent = '';
+      renderTime.textContent = 'Cleared';
+    }
+
+    /* ================= AI AGENT + GITHUB REPO LOADER ================= */
+    function openAIModal() {
+      document.getElementById('aiModal').classList.add('open');
+      if (geminiKey) document.getElementById('geminiKeyInput').value = geminiKey;
+      const existingRepo = document.getElementById('ghRepoInput').value.trim();
+      if (existingRepo && !document.getElementById('aiRepoUrlInput').value.trim()) {
+        document.getElementById('aiRepoUrlInput').value = existingRepo;
+      }
+      document.getElementById('aiActiveFileTag').textContent = 'File: ' + (document.getElementById('currentEditorPath').value.trim() || 'index.html');
+    }
+
+    function closeAIModal() {
+      document.getElementById('aiModal').classList.remove('open');
+    }
+
+    function saveGeminiKey() {
+      geminiKey = document.getElementById('geminiKeyInput').value.trim();
+      localStorage.setItem('gemini_api_key', geminiKey);
+      document.getElementById('aiLog').textContent = 'Gemini API Key saved locally ✔';
+    }
+
+    async function aiFetchRepoTree() {
+      const raw = document.getElementById('aiRepoUrlInput').value.trim() || document.getElementById('ghRepoInput').value.trim();
+      const slug = parseRepoSlug(raw);
+      const listEl = document.getElementById('aiRepoFilesList');
+      const logEl = document.getElementById('aiLog');
+
+      if (!slug || !slug.includes('/')) {
+        logEl.textContent = 'Sahi GitHub repo link ya owner/repo likhein.';
+        return;
+      }
+
+      aiCurrentRepoSlug = slug;
+      document.getElementById('ghRepoInput').value = slug;
+      updateCloneCommands();
+
+      listEl.innerHTML = '<div class="item-sub">Repo files load ho rahi hain...</div>';
+      logEl.textContent = `Fetching repo: ${slug}...`;
+
+      const headers = ghToken ? { Authorization: `token ${ghToken}` } : {};
+
+      try {
+        const repoRes = await fetch(`https://api.github.com/repos/${slug}`, { headers });
+        const repoData = await repoRes.json();
+        if (!repoRes.ok) throw new Error(repoData.message || 'Repo not found');
+
+        const branch = repoData.default_branch || 'main';
+        const treeRes = await fetch(`https://api.github.com/repos/${slug}/git/trees/${branch}?recursive=1`, { headers });
+        const treeData = await treeRes.json();
+        if (!treeRes.ok) throw new Error(treeData.message || 'Tree fetch failed');
+
+        const files = (treeData.tree || []).filter(item => item.type === 'blob');
+        listEl.innerHTML = '';
+
+        if (!files.length) {
+          listEl.innerHTML = '<div class="item-sub">Is repo mein koi file nahi mili.</div>';
+          return;
+        }
+
+        files.forEach(f => {
+          const row = document.createElement('div');
+          row.className = 'list-item';
+          row.innerHTML = `
+            <span class="item-main">${f.path}</span>
+            <button class="btn-run" onclick="aiLoadFileIntoEditor('${slug}', '${branch}', '${f.path.replace(/'/g, "\\'")}')">Open</button>
+          `;
+          listEl.appendChild(row);
+        });
+
+        logEl.textContent = `Loaded ${files.length} files from ${slug} (${branch}) ✔`;
+      } catch (err) {
+        listEl.innerHTML = `<div class="item-sub" style="color:#f87171;">${err.message}</div>`;
+        logEl.textContent = 'Repo Load Error: ' + err.message;
+      }
+    }
+
+    async function aiLoadFileIntoEditor(slug, branch, filePath) {
+      const logEl = document.getElementById('aiLog');
+      aiCurrentRepoSlug = slug;
+      document.getElementById('currentEditorPath').value = filePath;
+      document.getElementById('aiActiveFileTag').textContent = 'File: ' + filePath;
+
+      const headers = ghToken ? { Authorization: `token ${ghToken}` } : {};
+      logEl.textContent = `Opening ${filePath}...`;
+
+      try {
+        const res = await fetch(`https://api.github.com/repos/${slug}/contents/${encodeURIComponent(filePath)}?ref=${branch}`, { headers });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Failed to read file');
+
+        const content = decodeURIComponent(escape(atob((data.content || '').replace(/\n/g, ''))));
+        selectTab('all');
+        codeAll.value = content;
+        executeCode();
+        logEl.textContent = `Loaded ${filePath} ✔ Ab AI se Edit/Fix karein ya Push karein.`;
+      } catch (err) {
+        logEl.textContent = 'Open Error: ' + err.message;
+      }
+    }
+
+    async function runAIAgent(mode) {
+      const logEl = document.getElementById('aiLog');
+      if (!geminiKey) {
+        logEl.textContent = 'Pehle upar Google Gemini API Key save karein.';
+        return;
+      }
+      const userPrompt = document.getElementById('aiPromptInput').value.trim();
+      const currentCode = getCleanCode();
+      const filePath = document.getElementById('currentEditorPath').value.trim() || 'index.html';
+
+      if ((mode === 'create' || mode === 'edit') && !userPrompt) {
+        logEl.textContent = 'Instruction box mein likhein ke kya create ya edit karna hai.';
+        return;
+      }
+
+      let systemTask = '';
+      if (mode === 'create') {
+        systemTask = `Create complete, clean, working single-file code for (${filePath}): ${userPrompt}. Return ONLY raw code without markdown code fences or explanations.`;
+      } else if (mode === 'edit') {
+        systemTask = `Update and modify this code (${filePath}) according to instruction: "${userPrompt}". Keep existing functionality intact unless asked to change. Return ONLY the full updated raw code without markdown code fences.\n\nCURRENT CODE:\n${currentCode}`;
+      } else if (mode === 'fix') {
+        systemTask = `Analyze and fix all syntax, layout, CSS, HTML, or JavaScript bugs/errors in this code (${filePath}). ${userPrompt ? 'Extra instruction: ' + userPrompt : ''} Return ONLY the full fixed raw code without markdown code fences.\n\nCODE TO FIX:\n${currentCode}`;
+      }
+
+      logEl.textContent = `✨ AI (${mode.toUpperCase()}) kaam kar raha hai...`;
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: systemTask }] }]
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'Gemini API Error');
+
+        let generated = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        generated = generated.replace(/^```[a-z0-9]*\n?/i, '').replace(/\n?```$/i, '').trim();
+
+        if (!generated) throw new Error('AI ne koi code return nahi kiya.');
+
+        engineMode.value = 'all';
+        switchEngine();
+        codeAll.value = generated;
+        executeCode();
+        logEl.textContent = `Done ✔ Code update aur preview ho gaya hai (${filePath}).`;
+      } catch (err) {
+        logEl.textContent = 'AI Error: ' + err.message;
+      }
+    }
+
+    async function aiPushCurrentToGitHub() {
+      const logEl = document.getElementById('aiLog');
+      if (!ghToken) {
+        logEl.textContent = 'Pehle 🐙 GitHub button se apna GitHub Token login karein.';
+        return;
+      }
+      const slug = parseRepoSlug(document.getElementById('aiRepoUrlInput').value || document.getElementById('ghRepoInput').value);
+      if (!slug || !slug.includes('/')) {
+        logEl.textContent = 'Target repo (owner/repo) enter karein.';
+        return;
+      }
+      document.getElementById('ghRepoInput').value = slug;
+      clearStagedFiles();
+      stageCurrentEditorFile();
+      document.getElementById('batchCommitMsg').value = `AI update: ${document.getElementById('currentEditorPath').value.trim() || 'index.html'}`;
+      logEl.textContent = `Pushing ${document.getElementById('currentEditorPath').value} to ${slug}...`;
+      await pushAllStagedFiles();
+      logEl.textContent = `Pushed to ${slug} ✔ (Details GitHub log mein dekhein)`;
+    }
+
+    /* ================= GITHUB DESKTOP BATCH MODE ================= */
+    function openGHModal() {
+      document.getElementById('ghModal').classList.add('open');
+      if (ghToken) document.getElementById('ghTokenInput').value = ghToken;
+      updateCloneCommands();
+      renderStagedFiles();
+      if (ghToken && !ghUser) ghLogin();
+      else if (ghUser) loadUserRepos();
+    }
+
+    function closeGHModal() {
+      document.getElementById('ghModal').classList.remove('open');
+    }
+
+    function ghLogMsg(msg) {
+      const el = document.getElementById('ghLog');
+      el.textContent = `[${new Date().toLocaleTimeString()}] ${msg}\n` + el.textContent;
+    }
+
+    function parseRepoSlug(raw) {
+      let s = (raw || '').trim();
+      s = s.replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
+      if (!s.includes('/') && ghUser) s = `${ghUser}/${s}`;
+      return s;
+    }
+
+    function normalizeRepoPath(rawPath) {
+      let prefix = (document.getElementById('targetSubfolder').value || '').trim().replace(/^\/+|\/+$/g, '');
+      let p = (rawPath || '').trim().replace(/^\/+/, '');
+      if (prefix && !p.startsWith(prefix + '/')) p = `${prefix}/${p}`;
+      return p;
+    }
+
+    function updateCloneCommands() {
+      const slug = parseRepoSlug(document.getElementById('ghRepoInput').value) || 'octocat/Hello-World';
+      const type = document.getElementById('cloneType').value;
+      const folder = slug.split('/')[1] || 'repo';
+      const httpsUrl = `https://github.com/${slug}.git`;
+      let cmd = `git clone ${httpsUrl}`;
+      if (type === 'gh') cmd = `gh repo clone ${slug}`;
+      if (type === 'cdclone') cmd = `git clone ${httpsUrl} && cd ${folder}`;
+      document.getElementById('cloneCmdText').textContent = cmd;
+    }
+
+    function copyCloneCmd() {
+      const cmd = document.getElementById('cloneCmdText').textContent;
+      navigator.clipboard.writeText(cmd);
+      ghLogMsg('Clone command copied: ' + cmd);
+    }
+
+    async function ghLogin() {
+      const tok = document.getElementById('ghTokenInput').value.trim();
+      if (!tok) { ghLogMsg('Please enter GitHub Personal Access Token.'); return; }
+      ghToken = tok;
+      localStorage.setItem('gh_token', ghToken);
+      ghLogMsg('Logging into GitHub...');
+      try {
+        const res = await fetch('https://api.github.com/user', { headers: { Authorization: `token ${ghToken}` } });
+        if (!res.ok) throw new Error('Invalid token');
+        const user = await res.json();
+        ghUser = user.login;
+        localStorage.setItem('gh_user', ghUser);
+        document.getElementById('ghHeaderBtn').textContent = `🐙 ${ghUser}`;
+        document.getElementById('ghModalTitle').textContent = `🐙 GitHub Desktop — @${ghUser}`;
+        ghLogMsg(`Logged in as @${ghUser}`);
+        loadUserRepos();
+      } catch (e) {
+        ghLogMsg('Login Error: ' + e.message);
+      }
+    }
+
+    function ghLogout() {
+      ghToken = ''; ghUser = '';
+      localStorage.removeItem('gh_token'); localStorage.removeItem('gh_user');
+      document.getElementById('ghTokenInput').value = '';
+      document.getElementById('ghHeaderBtn').textContent = '🐙 GitHub';
+      document.getElementById('ghModalTitle').textContent = '🐙 GitHub Desktop Mode';
+      document.getElementById('repoListBox').innerHTML = '<div class="item-sub">Logged out.</div>';
+      ghLogMsg('Logged out.');
+    }
+
+    async function loadUserRepos() {
+      if (!ghToken) return;
+      const listEl = document.getElementById('repoListBox');
+      listEl.innerHTML = '<div class="item-sub">Loading repositories...</div>';
+      try {
+        const res = await fetch('https://api.github.com/user/repos?per_page=50&sort=updated', {
+          headers: { Authorization: `token ${ghToken}` }
+        });
+        const repos = await res.json();
+        if (!Array.isArray(repos)) throw new Error(repos.message || 'Failed to load');
+        listEl.innerHTML = '';
+        repos.forEach(r => {
+          const row = document.createElement('div');
+          row.className = 'list-item';
+          row.innerHTML = `
+            <div style="min-width:0;">
+              <div class="item-main">${r.full_name}</div>
+              <div class="item-sub">${r.private ? 'Private' : 'Public'} • ${r.default_branch || 'main'}</div>
+            </div>
+            <div class="gh-row">
+              <button onclick="selectRepoForClone('${r.full_name}')">Select & Clone</button>
+              <button class="btn-run" onclick="pullRepoFile('${r.full_name}', '${r.default_branch || 'main'}')">Pull</button>
+            </div>
+          `;
+          listEl.appendChild(row);
+        });
+        ghLogMsg(`Loaded ${repos.length} repositories.`);
+      } catch (e) {
+        listEl.innerHTML = `<div class="item-sub" style="color:#f87171;">${e.message}</div>`;
+      }
+    }
+
+    function selectRepoForClone(fullName) {
+      document.getElementById('ghRepoInput').value = fullName;
+      document.getElementById('aiRepoUrlInput').value = fullName;
+      updateCloneCommands();
+      copyCloneCmd();
+    }
+
+    async function createNewRepo() {
+      if (!ghToken) { ghLogMsg('Login first.'); return; }
+      const name = document.getElementById('newRepoName').value.trim();
+      if (!name) { ghLogMsg('Enter repository name.'); return; }
+      try {
+        const res = await fetch('https://api.github.com/user/repos', {
+          method: 'POST',
+          headers: { Authorization: `token ${ghToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, auto_init: true, private: false })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Create failed');
+        ghLogMsg(`Created repo: ${data.full_name}`);
+        document.getElementById('ghRepoInput').value = data.full_name;
+        updateCloneCommands();
+        loadUserRepos();
+      } catch (e) {
+        ghLogMsg('Create Error: ' + e.message);
+      }
+    }
+
+    async function pullRepoFile(fullName, branch) {
+      const filePath = document.getElementById('currentEditorPath').value.trim() || 'index.html';
+      document.getElementById('ghRepoInput').value = fullName;
+      updateCloneCommands();
+      try {
+        const res = await fetch(`https://api.github.com/repos/${fullName}/contents/${encodeURIComponent(filePath)}?ref=${branch}`, {
+          headers: { Authorization: `token ${ghToken}` }
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'File not found');
+        const decoded = decodeURIComponent(escape(atob(data.content.replace(/\n/g, ''))));
+        selectTab('all');
+        codeAll.value = decoded;
+        executeCode();
+        closeGHModal();
+        ghLogMsg(`Loaded ${filePath} from ${fullName}`);
+      } catch (e) {
+        ghLogMsg('Pull Error: ' + e.message);
+      }
+    }
+
+    function addOrUpdateStagedFile(path, base64, size) {
+      const idx = stagedFiles.findIndex(f => f.path === path);
+      const entry = { path, base64, size, status: 'NEW' };
+      if (idx >= 0) stagedFiles[idx] = entry;
+      else stagedFiles.push(entry);
+      renderStagedFiles();
+      checkExistingRemoteFiles();
+    }
+
+    function stageCurrentEditorFile() {
+      const rawPath = document.getElementById('currentEditorPath').value.trim() || 'index.html';
+      const path = normalizeRepoPath(rawPath);
+      const text = getCleanCode();
+      const base64 = btoa(unescape(encodeURIComponent(text)));
+      addOrUpdateStagedFile(path, base64, new Blob([text]).size);
+      ghLogMsg(`Staged editor file: ${path}`);
+    }
+
+    function stagePickedFiles(fileList) {
+      if (!fileList || !fileList.length) return;
+      Array.from(fileList).forEach(file => {
+        const rel = file.webkitRelativePath ? file.webkitRelativePath : file.name;
+        const path = normalizeRepoPath(rel);
+        const reader = new FileReader();
+        reader.onload = () => {
+          const base64 = String(reader.result).split(',')[1] || '';
+          addOrUpdateStagedFile(path, base64, file.size);
+        };
+        reader.readAsDataURL(file);
+      });
+      ghLogMsg(`Staged ${fileList.length} file(s).`);
+    }
+
+    async function checkExistingRemoteFiles() {
+      const slug = parseRepoSlug(document.getElementById('ghRepoInput').value);
+      if (!ghToken || !slug) return;
+      for (const f of stagedFiles) {
+        try {
+          const res = await fetch(`https://api.github.com/repos/${slug}/contents/${encodeURIComponent(f.path)}`, {
+            headers: { Authorization: `token ${ghToken}` }
+          });
+          f.status = res.ok ? 'REPLACE' : 'NEW';
+        } catch (_) {}
+      }
+      renderStagedFiles();
+    }
+
+    function removeStagedFile(idx) {
+      stagedFiles.splice(idx, 1);
+      renderStagedFiles();
+    }
+
+    function clearStagedFiles() {
+      stagedFiles = [];
+      renderStagedFiles();
+    }
+
+    function renderStagedFiles() {
+      document.getElementById('stagedCount').textContent = stagedFiles.length;
+      const box = document.getElementById('stagedFilesList');
+      if (!stagedFiles.length) {
+        box.innerHTML = '<div class="item-sub">Ek sath multiple files pick karein ya "+ Add Editor File" dabayein. Existing files automatically REPLACE hongi.</div>';
+        return;
+      }
+      box.innerHTML = '';
+      stagedFiles.forEach((f, i) => {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        const badgeClass = f.status === 'REPLACE' ? 'badge-rep' : 'badge-new';
+        div.innerHTML = `
+          <div style="min-width:0; display:flex; align-items:center; gap:6px;">
+            <span class="${badgeClass}">${f.status}</span>
+            <span class="item-main">${f.path}</span>
+            <span class="item-sub">(${Math.max(1, Math.round(f.size / 1024))} KB)</span>
+          </div>
+          <button class="btn-clear" onclick="removeStagedFile(${i})">✕</button>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    async function pushAllStagedFiles() {
+      if (!ghToken) { ghLogMsg('Login with GitHub token first.'); return; }
+      const slug = parseRepoSlug(document.getElementById('ghRepoInput').value);
+      if (!slug) { ghLogMsg('Enter or select target repo (owner/repo).'); return; }
+      if (!stagedFiles.length) {
+        stageCurrentEditorFile();
+      }
+      const message = document.getElementById('batchCommitMsg').value.trim() || 'Batch upload & replace via Live Studio';
+      const btn = document.getElementById('pushBatchBtn');
+      btn.disabled = true;
+      btn.textContent = 'Pushing...';
+
+      let okCount = 0;
+      for (const f of stagedFiles) {
+        try {
+          let sha = undefined;
+          const checkRes = await fetch(`https://api.github.com/repos/${slug}/contents/${encodeURIComponent(f.path)}`, {
+            headers: { Authorization: `token ${ghToken}` }
+          });
+          if (checkRes.ok) {
+            const checkData = await checkRes.json();
+            sha = checkData.sha;
+          }
+          const putRes = await fetch(`https://api.github.com/repos/${slug}/contents/${encodeURIComponent(f.path)}`, {
+            method: 'PUT',
+            headers: { Authorization: `token ${ghToken}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message, content: f.base64, sha })
+          });
+          if (!putRes.ok) {
+            const errJson = await putRes.json();
+            throw new Error(errJson.message || 'Upload failed');
+          }
+          okCount++;
+          ghLogMsg(`${sha ? 'Replaced' : 'Uploaded'}: ${f.path}`);
+        } catch (e) {
+          ghLogMsg(`Failed ${f.path}: ${e.message}`);
+        }
+      }
+
+      btn.disabled = false;
+      btn.textContent = '⬆ Commit & Push All';
+      ghLogMsg(`Finished: ${okCount}/${stagedFiles.length} file(s) pushed to ${slug} ✔`);
+    }
+
+    if (ghUser) {
+      document.getElementById('ghHeaderBtn').textContent = `🐙 ${ghUser}`;
+    }
+
+    const resizer = document.getElementById('resizer');
+    const topPane = document.getElementById('topPane');
+    const bottomPane = document.getElementById('bottomPane');
+    const workspace = document.getElementById('workspace');
+    let isDragging = false;
+
+    resizer.addEventListener('mousedown', () => { isDragging = true; previewFrame.style.pointerEvents = 'none'; });
+    resizer.addEventListener('touchstart', () => { isDragging = true; previewFrame.style.pointerEvents = 'none'; });
+    window.addEventListener('mousemove', (e) => { if (isDragging) resizePanes(e.clientY); });
+    window.addEventListener('touchmove', (e) => { if (isDragging) resizePanes(e.touches[0].clientY); });
+    window.addEventListener('mouseup', () => { isDragging = false; previewFrame.style.pointerEvents = 'auto'; });
+    window.addEventListener('touchend', () => { isDragging = false; previewFrame.style.pointerEvents = 'auto'; });
+
+    function resizePanes(clientY) {
+      const rect = workspace.getBoundingClientRect();
+      const offsetY = clientY - rect.top;
+      if (offsetY > 55 && offsetY < rect.height - 80) {
+        topPane.style.flex = 'none';
+        topPane.style.height = offsetY + 'px';
+        bottomPane.style.flex = '1';
+      }
+    }
+
+    executeCode();
+  </script>
+</body>
+</html>
