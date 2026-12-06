@@ -1,7 +1,7 @@
 {
-  "name": "AI Studio Playground — Live Code Preview",
+  "name": "AI Studio Playground — Live Preview",
   "short_name": "AI Studio",
-  "description": "Responsive single-page code editor with live HTML preview and optional multi-language runner.",
+  "description": "Responsive code editor with live HTML, CSS, and JavaScript preview.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
