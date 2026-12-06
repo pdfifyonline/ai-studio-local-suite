@@ -1,140 +1,55 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0b1120" />
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1120">
   <title>AI Studio — Code &amp; Live Preview</title>
   <style>
-    :root { color-scheme: dark; --bg:#080d18; --line:#26364d; --text:#e5edf8; --muted:#91a3bb; --blue:#38bdf8; --green:#34d399; }
-    * { box-sizing:border-box; }
-    html { scroll-behavior:smooth; scroll-padding-top:76px; }
-    body { margin:0; background:radial-gradient(ellipse at 10% 0%,#142642 0,transparent 35%),var(--bg); color:var(--text); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
-    button,select { font:inherit; }
-    .topbar { position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:12px clamp(12px,3vw,32px); background:rgba(8,13,24,.94); border-bottom:1px solid var(--line); backdrop-filter:blur(14px); }
-    .brand { display:flex; align-items:center; gap:10px; font-size:16px; font-weight:800; white-space:nowrap; }
-    .brand-mark { display:grid; place-items:center; width:34px; height:34px; border-radius:11px; color:#052033; background:linear-gradient(135deg,#67e8f9,#38bdf8); }
-    .actions { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
-    .btn,select { color:var(--text); background:#172338; border:1px solid #30415b; border-radius:9px; padding:8px 11px; cursor:pointer; font-weight:650; }
-    .btn:hover,select:hover { border-color:var(--blue); background:#1c2c44; }
-    .btn.primary { color:#032033; background:var(--blue); border-color:var(--blue); }
-    .btn.good { color:#06291f; background:var(--green); border-color:var(--green); }
-    .btn:focus-visible,select:focus-visible,textarea:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
-    main { width:min(1500px,100%); margin:auto; padding:28px clamp(12px,3vw,32px) 48px; }
-    .intro { margin:0 0 22px; }
-    .eyebrow { color:var(--blue); font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
-    h1 { margin:5px 0 7px; font-size:clamp(25px,4vw,40px); line-height:1.15; }
-    .intro p { color:var(--muted); margin:0; }
-    .workspace { display:flex; flex-direction:column; gap:22px; }
-    .section { overflow:hidden; border:1px solid var(--line); border-radius:16px; background:linear-gradient(155deg,rgba(17,26,43,.98),rgba(10,17,30,.98)); box-shadow:0 16px 44px #0003; }
-    .section-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:14px 17px; border-bottom:1px solid var(--line); background:#111b2c; }
-    .section-title { display:flex; align-items:center; gap:10px; font-weight:800; }
-    .number { display:grid; place-items:center; width:27px; height:27px; border-radius:9px; background:#12334a; color:var(--blue); font-size:13px; }
-    .head-tools { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-    .status { color:var(--muted); font-size:12px; }
-    .editor-wrap { height:clamp(430px,68vh,820px); min-height:340px; }
-    textarea { display:block; width:100%; height:100%; resize:vertical; border:0; outline:0; padding:20px; color:#dcecff; background:#080d16; font:14px/1.65 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace; tab-size:2; }
-    .editor-foot { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:9px 15px; color:var(--muted); font-size:12px; border-top:1px solid var(--line); }
-    .preview-area { min-height:clamp(580px,90vh,1050px); padding:12px; background:#080d16; }
-    iframe { display:block; width:100%; height:clamp(550px,86vh,1000px); border:1px solid #283951; border-radius:10px; background:white; }
-    .code-result { display:none; min-height:550px; max-height:1000px; overflow:auto; margin:0; padding:18px; border:1px solid #283951; border-radius:10px; color:#dbeafe; background:#050a12; white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace; }
-    .notice { margin:10px 2px 0; color:var(--muted); font-size:12px; }
-    .footer { padding:18px 10px 0; text-align:center; color:#73859e; font-size:12px; }
-    .toast { position:fixed; right:18px; bottom:18px; z-index:10; padding:11px 15px; border:1px solid #31516c; border-radius:10px; color:var(--text); background:#14243a; box-shadow:0 10px 35px #0008; opacity:0; transform:translateY(12px); transition:.2s; pointer-events:none; }
-    .toast.show { opacity:1; transform:translateY(0); }
-    @media(max-width:650px) { .topbar { align-items:flex-start; } .actions { width:100%; } .btn,select { padding:8px 9px; font-size:13px; } main { padding-top:20px; } .editor-wrap { height:60vh; min-height:360px; } .section-head { padding:12px; } textarea { padding:14px; font-size:13px; } .preview-area { padding:8px; } iframe { height:75vh; min-height:520px; } }
+    :root{color-scheme:dark;--bg:#080d18;--line:#26364d;--text:#e5edf8;--muted:#91a3bb;--blue:#38bdf8;--green:#34d399}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#142642 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}button,select{font:inherit}.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px clamp(12px,3vw,32px);background:rgba(8,13,24,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}.brand{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800;white-space:nowrap}.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;color:#052033;background:linear-gradient(135deg,#67e8f9,#38bdf8)}.actions,.tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.btn,select{color:var(--text);background:#172338;border:1px solid #30415b;border-radius:9px;padding:8px 11px;cursor:pointer;font-weight:650}.btn:hover,select:hover{border-color:var(--blue);background:#1c2c44}.primary{color:#032033!important;background:var(--blue)!important;border-color:var(--blue)!important}.good{color:#06291f!important;background:var(--green)!important;border-color:var(--green)!important}.btn:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}main{width:min(1500px,100%);margin:auto;padding:28px clamp(12px,3vw,32px) 48px}.intro{margin:0 0 22px}.eyebrow{color:var(--blue);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}h1{margin:5px 0 7px;font-size:clamp(25px,4vw,40px);line-height:1.15}.intro p{color:var(--muted);margin:0}.workspace{display:flex;flex-direction:column;gap:22px}.section{overflow:hidden;border:1px solid var(--line);border-radius:16px;background:linear-gradient(155deg,#111a2b,#0a111e);box-shadow:0 16px 44px #0003}.section-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px 17px;border-bottom:1px solid var(--line);background:#111b2c}.section-title{display:flex;align-items:center;gap:10px;font-weight:800}.number{display:grid;place-items:center;width:27px;height:27px;border-radius:9px;background:#12334a;color:var(--blue)}.status{color:var(--muted);font-size:12px}.editor-wrap{height:clamp(430px,68vh,820px);min-height:340px}textarea{display:block;width:100%;height:100%;resize:vertical;border:0;outline:0;padding:20px;color:#dcecff;background:#080d16;font:14px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}.editor-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:9px 15px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}.preview-area{min-height:clamp(580px,90vh,1050px);padding:12px;background:#080d16}iframe{display:block;width:100%;height:clamp(550px,86vh,1000px);border:1px solid #283951;border-radius:10px;background:white}.code-result{display:none;min-height:550px;max-height:1000px;overflow:auto;margin:0;padding:18px;border:1px solid #283951;border-radius:10px;color:#dbeafe;background:#050a12;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}.notice{margin:10px 2px 0;color:var(--muted);font-size:12px}.footer{padding:18px 10px 0;text-align:center;color:#73859e;font-size:12px}.toast{position:fixed;right:18px;bottom:18px;z-index:10;padding:11px 15px;border:1px solid #31516c;border-radius:10px;color:var(--text);background:#14243a;box-shadow:0 10px 35px #0008;opacity:0;transform:translateY(12px);transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:translateY(0)}@media(max-width:650px){.topbar{align-items:flex-start}.actions{width:100%}.btn,select{padding:8px 9px;font-size:13px}main{padding-top:20px}.editor-wrap{height:60vh;min-height:360px}.section-head{padding:12px}textarea{padding:14px;font-size:13px}.preview-area{padding:8px}iframe{height:75vh;min-height:520px}}
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand"><span class="brand-mark">&lt;/&gt;</span><span>AI Studio <span style="color:var(--muted);font-weight:500">· Code Playground</span></span></div>
-    <div class="actions" aria-label="Code actions">
-      <button class="btn primary" type="button" id="pasteBtn">Paste</button>
-      <button class="btn" type="button" id="editBtn">Edit</button>
-      <button class="btn" type="button" id="copyBtn">Copy</button>
-      <button class="btn" type="button" id="shareBtn">Share</button>
-      <button class="btn good" type="button" id="downloadBtn">Save / Download</button>
-      <button class="btn" type="button" id="uploadBtn">Upload file</button>
-      <button class="btn" type="button" id="driveBtn">Drive / Storage</button>
-      <input id="fileInput" type="file" accept=".html,.htm,.css,.js,.mjs,.json,.txt,.py,.java,.php,.xml,.svg,.md,text/*,application/json" hidden />
-    </div>
+  <header class="topbar"><div class="brand"><span class="mark">&lt;/&gt;</span><span>AI Studio <span style="color:var(--muted);font-weight:500">· Code Playground</span></span></div>
+    <div class="actions" aria-label="Code actions"><button class="btn primary" id="pasteBtn" type="button">Paste</button><button class="btn" id="editBtn" type="button">Edit</button><button class="btn" id="copyBtn" type="button">Copy</button><button class="btn" id="shareBtn" type="button">Share</button><button class="btn good" id="downloadBtn" type="button">Save / Download</button><button class="btn" id="uploadBtn" type="button">Upload file</button><button class="btn" id="driveBtn" type="button">Drive / Storage</button><input id="fileInput" type="file" accept=".html,.htm,.css,.js,.mjs,.json,.txt,.py,.java,.php,.xml,.svg,.md,text/*,application/json" hidden></div>
   </header>
-  <main>
-    <section class="intro">
-      <div class="eyebrow">Paste · Edit · Preview</div>
-      <h1>Your code, with a live view below.</h1>
-      <p>Upar code paste ya edit karein. Neeche HTML/CSS/JavaScript ka live preview turant dekhein. Aapka kaam browser mein automatically save hota hai.</p>
-    </section>
+  <main><section class="intro"><div class="eyebrow">Paste · Edit · Preview</div><h1>Your code, with a live view below.</h1><p>Upar code paste ya edit karein. Neeche HTML/CSS/JavaScript ka live preview turant dekhein. Aapka kaam browser mein automatically save hota hai.</p></section>
     <div class="workspace">
-      <section class="section" id="editorSection" aria-labelledby="editorTitle">
-        <div class="section-head">
-          <div class="section-title" id="editorTitle"><span class="number">1</span> CODE EDITOR</div>
-          <div class="head-tools">
-            <label class="status" for="modeSelect">Preview mode</label>
-            <select id="modeSelect" aria-label="Preview mode"><option value="auto">Auto detect</option><option value="html">HTML</option><option value="css">CSS</option><option value="javascript">JavaScript</option><option value="code">Code only</option></select>
-            <button class="btn" type="button" id="clearBtn">Clear</button>
-          </div>
-        </div>
-        <div class="editor-wrap"><textarea id="codeInput" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Paste or edit your code" placeholder="Yahan apna HTML, CSS, JavaScript ya kisi bhi language ka code paste karein..."></textarea></div>
-        <div class="editor-foot"><span id="stats">0 lines · 0 characters</span><span id="saveStatus" aria-live="polite">Auto-save on</span></div>
-      </section>
-      <section class="section" id="previewSection" aria-labelledby="previewTitle">
-        <div class="section-head">
-          <div class="section-title" id="previewTitle"><span class="number">2</span> LIVE REVIEW</div>
-          <div class="head-tools"><span class="status" id="previewStatus" aria-live="polite">Waiting for code</span><button class="btn" type="button" id="refreshBtn">Refresh preview</button><button class="btn" type="button" id="fullScreenBtn">Full screen</button></div>
-        </div>
-        <div class="preview-area"><iframe id="previewFrame" title="Sandboxed live code preview" sandbox="allow-scripts allow-forms allow-modals"></iframe><pre class="code-result" id="codeResult"></pre><p class="notice" id="previewNotice">HTML/CSS/JavaScript browser mein preview honge. Java, Python aur doosri languages ka code yahan safely text ki shakal mein nazar aayega—unhein browser directly run nahi karta.</p></div>
-      </section>
-    </div>
-    <div class="footer">Aapka code isi browser mein rehta hai jab tak aap use khud share, download ya Drive par upload na karein.</div>
-  </main>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <section class="section" id="editorSection"><div class="section-head"><div class="section-title"><span class="number">1</span> CODE EDITOR</div><div class="tools"><label class="status" for="modeSelect">Preview mode</label><select id="modeSelect" aria-label="Preview mode"><option value="auto">Auto detect</option><option value="html">HTML</option><option value="css">CSS</option><option value="javascript">JavaScript</option><option value="code">Code only</option></select><button class="btn" id="clearBtn" type="button">Clear</button></div></div><div class="editor-wrap"><textarea id="codeInput" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Paste or edit your code" placeholder="Yahan apna HTML, CSS, JavaScript ya kisi bhi language ka code paste karein..."></textarea></div><div class="editor-foot"><span id="stats">0 lines · 0 characters</span><span id="saveStatus" aria-live="polite">Auto-save on</span></div></section>
+      <section class="section" id="previewSection"><div class="section-head"><div class="section-title"><span class="number">2</span> LIVE REVIEW</div><div class="tools"><span class="status" id="previewStatus" aria-live="polite">Waiting for code</span><button class="btn" id="refreshBtn" type="button">Refresh preview</button><button class="btn" id="fullScreenBtn" type="button">Full screen</button></div></div><div class="preview-area"><iframe id="previewFrame" title="Sandboxed live code preview" sandbox="allow-scripts allow-forms allow-modals"></iframe><pre class="code-result" id="codeResult"></pre><p class="notice" id="previewNotice">HTML/CSS/JavaScript ka preview yahan chalega. Java, Python aur doosri languages ka code text ke roop mein dikhega; unke liye alag runtime chahiye.</p></div></section>
+    </div><div class="footer">Aapka code isi browser mein rehta hai jab tak aap use khud share, download ya Drive par upload na karein.</div>
+  </main><div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
-    (() => {
-      const STORAGE_KEY = "ai_studio_playground_code_v1";
-      const codeInput = document.getElementById("codeInput");
-      const modeSelect = document.getElementById("modeSelect");
-      const frame = document.getElementById("previewFrame");
-      const result = document.getElementById("codeResult");
-      const previewStatus = document.getElementById("previewStatus");
-      const notice = document.getElementById("previewNotice");
-      const fileInput = document.getElementById("fileInput");
-      let toastTimer;
-
-      function tell(message) { const toast=document.getElementById("toast"); toast.textContent=message; toast.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>toast.classList.remove("show"),2600); }
-      function detectMode(code) { const text=code.trim(); if(!text)return "empty"; if(/^(<!doctype\s+html|<html\b)/i.test(text)||/<(?:body|div|main|section|article|header|button|svg|canvas|style)\b/i.test(text))return "html"; if(/^\s*(?:@media|@import|@keyframes|:root|\*|body|html|[.#][\w-]+|[a-z][\w-]*)[^\n]*\{/i.test(text)&&/\{[^}]*:[^}]*\}/s.test(text))return "css"; if(/^(?:#!.*\n)?\s*(?:(?:const|let|var|function|class|import|export|document\.|window\.|console\.|alert\(|async\b|\(.*\)\s*=>|\/\/|\/\*)/m.test(text))return "javascript"; return "code"; }
-      function updateStats() { const code=codeInput.value; const lines=code?code.split(/\r?\n/).length:0; document.getElementById("stats").textContent=`${lines} lines · ${code.length.toLocaleString()} characters`; }
-      function buildPreview(code,mode) {
-        if(mode=== "html") { if(/^(<!doctype\s+html|<html\b)/i.test(code.trim()))return code; return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui,sans-serif;margin:20px;color:#172033}img{max-width:100%}</style></head><body>${code}</body></html>`; }
-        if(mode=== "css")return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${code.replace(/<\/style/gi,"<\\/style")}</style></head><body><main><h1>CSS live preview</h1><p>Your pasted CSS is active on this sample page.</p><button>Sample button</button><section class="card">Sample content card</section><a href="#sample">Sample link</a></main></body></html>`;
-        if(mode=== "javascript") { const safeScript=code.replace(/<\/script/gi,"<\\/script"); return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px system-ui,sans-serif;padding:20px;color:#172033}#output{white-space:pre-wrap}</style></head><body><h2>JavaScript live preview</h2><div id="output"></div><script>window.onerror=function(message){document.getElementById('output').textContent='Preview error: '+message};try{${safeScript}}catch(error){document.getElementById('output').textContent='Preview error: '+error.message}<\/script></body></html>`; }
-        return "";
-      }
-      function render() {
-        const code=codeInput.value; updateStats();
-        try{localStorage.setItem(STORAGE_KEY,code);document.getElementById("saveStatus").textContent="Saved in this browser";}catch(_){document.getElementById("saveStatus").textContent="Browser storage unavailable";}
-        let mode=modeSelect.value=== "auto"?detectMode(code):modeSelect.value;
-        if(mode=== "empty") { frame.style.display="block";result.style.display="none";frame.srcdoc="<!doctype html><html><body style='font:16px system-ui;color:#64748b;padding:24px'>Paste or type code above to see the live review here.</body></html>";previewStatus.textContent="Waiting for code";return; }
-        if(mode=== "code") { frame.style.display="none";result.style.display="block";result.textContent=code;previewStatus.textContent="Code view · not executable in browser";notice.textContent="Yeh code browser mein run nahi hota. Source ko edit/copy/download kar sakte hain.";return; }
-        frame.style.display="block";result.style.display="none";frame.srcdoc=buildPreview(code,mode);previewStatus.textContent=`${mode=== "javascript"?"JavaScript":mode.toUpperCase()} · live preview`;notice.textContent="Preview isolated sandbox mein chalta hai. Server-side aur doosri languages ka execution browser preview mein available nahi.";
-      }
-      function downloadCode() { const code=codeInput.value;if(!code)return tell("Pehle editor mein code paste karein.");const detected=modeSelect.value=== "auto"?detectMode(code):modeSelect.value;const ext=detected=== "html"?"html":detected=== "css"?"css":detected=== "javascript"?"js":"txt";const name=prompt("File name:",`my-code.${ext}`);if(!name)return;const blob=new Blob([code],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download=name.trim()||`my-code.${ext}`;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);tell("File download shuru ho gaya."); }
-      async function copyCode(){try{await navigator.clipboard.writeText(codeInput.value);tell("Code copy ho gaya.");}catch(_){codeInput.focus();codeInput.select();tell("Code select kar diya—Copy ke liye Ctrl/Cmd+C dabayein.");}}
-      document.getElementById("pasteBtn").addEventListener("click",async()=>{try{codeInput.value=await navigator.clipboard.readText();render();codeInput.focus();tell("Clipboard se code paste ho gaya.\u001b[200~");}catch(_){codeInput.focus();tell("Clipboard permission nahi mili. Editor mein tap karke Paste karein.");}});
-      document.getElementById("editBtn").addEventListener("click",()=>{document.getElementById("editorSection").scrollIntoView({behavior:"smooth"});codeInput.focus({preventScroll:true});});
-      document.getElementById("copyBtn").addEventListener("click",copyCode);
-      document.getElementById("downloadBtn").addEventListener("click",downloadCode);
-      document.getElementById("uploadBtn").addEventListener("click",()=>fileInput.click());
-      fileInput.addEventListener("change",event=>{const file=event.target.files&&event.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{codeInput.value=String(reader.result||"");render();tell(`${file.name} editor mein load ho gayi.`);};reader.onerror=()=>tell("File read nahi ho saki.");reader.readAsText(file);event.target.value="";});
-      document.getElementById("shareBtn").addEventListener("click",async()=>{const text=codeInput.value;if(!text)return tell("Share karne ke liye pehle code paste karein.");try{if(navigator.share)await navigator.share({title:"AI Studio code",text});else{await navigator.clipboard.writeText(text);tell("Share available nahi—code copy kar diya.");}}catch(error){if(error.name!== "AbortError")tell("Share nahi ho saka. Copy ya download use karein.");}});
-      document.getElementById("driveBtn").addEventListener("click",async()=>{const code=codeInput.value;if(!code)return tell("Drive par bhejne ke liye pehle code paste karein.");const token=prompt("Google Drive access token (optional). Khali chhorne par code file download hogi:");if(!token){downloadCode();return;}const name=prompt("Drive file name:","my-code.html");if(!name)return;try{const metadata={name,mimeType:"text/plain"};const boundary="-------aiStudio"+Math.random().toString(16).slice(2);const body=`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n${code}\r\n--${boundary}--`;const response=await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink",{method:"POST",headers:{Authorization:`Bearer ${token}`,"Content-Type":`multipart/related; boundary=${boundary}`},body});const data=await response.json();if(!response.ok)throw new Error(data.error?.message||`HTTP ${response.status}`);tell(`Drive par save ho gaya: ${data.name||name}`);}catch(error){tell(`Drive save fail: ${error.message}`);}});
-      document.getElementById("clearBtn").addEventListener("click",()=>{if(!codeInput.value||confirm("Editor ka code clear karna hai?")){codeInput.value="";render();codeInput.focus();}});
-      document.getElementById("refreshBtn").addEventListener("click",render);
-      document.getElementById("fullScreenBtn").addEventListener("click",async()=>{const target=document.getElementById("previewSection");try{if(!document.fullscreenElement)await target.requestFullscreen();else await document.exitFullscreen();}catch(_){target.scrollIntoView({behavior:"smooth"});tell("Full-screen unavailable; preview tak scroll kiya.");}});
-      codeInput.addEventListener("input",render);modeSelect.addEventListener("change",render);
-      codeInput.addEventListener("keydown",event=>{if(event.key=== "Tab"){event.preventDefault();const start=codeInput.selectionStart,end=codeInput.selectionEnd;codeInput.setRangeText("  ",start,end,"end");render();}});
-      try{codeInput.value=localStorage.getItem(STORAGE_KEY)||"";}catch(_){ }render();
-    })();
+  (()=>{
+    const KEY="ai_studio_playground_code_v1", editor=document.getElementById("codeInput"), modeSelect=document.getElementById("modeSelect"), frame=document.getElementById("previewFrame"), codeResult=document.getElementById("codeResult"), status=document.getElementById("previewStatus"), notice=document.getElementById("previewNotice"), fileInput=document.getElementById("fileInput"); let toastTimer;
+    function tell(text){const el=document.getElementById("toast");el.textContent=text;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600)}
+    function detectMode(source){const s=source.replace(/^\uFEFF/,"").trim();if(!s)return"empty";
+      // Recognize HTML fragments and complete documents, including script-only snippets.
+      if(/^(?:<!doctype\s+html|<html\b|<head\b|<body\b|<script\b|<style\b|<svg\b)/i.test(s)||/<(?:html|head|body|script|style|title|meta|link|div|span|p|h[1-6]|main|section|article|header|footer|button|form|input|img|a|ul|ol|li|table|svg|canvas)\b/i.test(s))return"html";
+      if(/^(?:@(?:media|import|keyframes|supports|font-face)|:root|\*|body|html|[.#][\w-]+|[a-z][\w-]*)[\s\S]*\{[\s\S]*:[\s\S]*\}/i.test(s))return"css";
+      if(/^(?:#!.*\n)?\s*(?:(?:const|let|var|function|class|import|export|document\.|window\.|console\.|alert\s*\(|async\b|\/\/|\/\*|\(.*\)\s*=>)/m.test(s))return"javascript";
+      return"code";
+    }
+    function stats(){const s=editor.value;document.getElementById("stats").textContent=`${s?s.split(/\r?\n/).length:0} lines · ${s.length.toLocaleString()} characters`;}
+    function wrapHTML(fragment){return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui,sans-serif;margin:20px;color:#172033}img,video{max-width:100%}</style></head><body>${fragment}</body></html>`;}
+    function previewDoc(code,kind){if(kind==="html"){if(/^(?:<!doctype\s+html|<html\b)/i.test(code.replace(/^\uFEFF/,"").trim()))return code;return wrapHTML(code)}
+      if(kind==="css")return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${code.replace(/<\/style/gi,"<\\/style")}</style></head><body><main><h1>CSS live preview</h1><p>Your CSS is applied to this sample page.</p><button>Sample button</button><section class="card">Sample content card</section><a href="#sample">Sample link</a></main></body></html>`;
+      if(kind==="javascript"){const js=code.replace(/<\/script/gi,"<\\/script");return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px system-ui,sans-serif;padding:20px;color:#172033}#out{white-space:pre-wrap}</style></head><body><h2>JavaScript live preview</h2><div id="out"></div><script>window.onerror=function(m){document.getElementById('out').textContent='Preview error: '+m};try{${js}}catch(e){document.getElementById('out').textContent='Preview error: '+e.message}<\/script></body></html>`}return"";
+    }
+    function render(){const source=editor.value;stats();try{localStorage.setItem(KEY,source);document.getElementById("saveStatus").textContent="Saved in this browser"}catch(_){document.getElementById("saveStatus").textContent="Browser storage unavailable"}
+      const kind=modeSelect.value==="auto"?detectMode(source):modeSelect.value;
+      if(kind==="empty"){frame.style.display="block";codeResult.style.display="none";frame.srcdoc="<!doctype html><html><body style='font:16px system-ui;color:#64748b;padding:24px'>Paste or type code above to see the live review here.</body></html>";status.textContent="Waiting for code";return}
+      if(kind==="code"){frame.style.display="none";codeResult.style.display="block";codeResult.textContent=source;status.textContent="Code view · browser cannot execute this language";notice.textContent="Java, Python, PHP aur doosre server/runtime code yahan edit aur view ho sakte hain, lekin browser akela unhein execute nahi karta.";return}
+      frame.style.display="block";codeResult.style.display="none";frame.srcdoc=previewDoc(source,kind);status.textContent=`${kind.toUpperCase()} · live preview`;notice.textContent="HTML/CSS/JavaScript sandboxed browser preview mein chalte hain. Backend ya doosri languages ke liye unka runtime/hosting zaroori hai.";
+    }
+    function download(){const text=editor.value;if(!text)return tell("Pehle editor mein code paste karein.");const k=modeSelect.value==="auto"?detectMode(text):modeSelect.value,ext=k==="html"?"html":k==="css"?"css":k==="javascript"?"js":"txt",name=prompt("File name:",`my-code.${ext}`);if(!name)return;const url=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download=name.trim()||`my-code.${ext}`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);tell("File download shuru ho gaya.")}
+    async function copy(){try{await navigator.clipboard.writeText(editor.value);tell("Code copy ho gaya.")}catch(_){editor.focus();editor.select();tell("Code select kar diya—Copy ke liye Ctrl/Cmd+C dabayein.")}}
+    document.getElementById("pasteBtn").onclick=async()=>{try{editor.value=await navigator.clipboard.readText();render();editor.focus();tell("Clipboard se code paste ho gaya.")}catch(_){editor.focus();tell("Clipboard access nahi mila. Editor ko long-press karke Paste karein.")}};
+    document.getElementById("editBtn").onclick=()=>{document.getElementById("editorSection").scrollIntoView({behavior:"smooth"});editor.focus({preventScroll:true})};document.getElementById("copyBtn").onclick=copy;document.getElementById("downloadBtn").onclick=download;document.getElementById("uploadBtn").onclick=()=>fileInput.click();
+    fileInput.onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{editor.value=String(r.result||"");render();tell(`${f.name} editor mein load ho gayi.`)};r.onerror=()=>tell("File read nahi ho saki.");r.readAsText(f);e.target.value=""};
+    document.getElementById("shareBtn").onclick=async()=>{if(!editor.value)return tell("Share karne ke liye pehle code paste karein.");try{if(navigator.share)await navigator.share({title:"AI Studio code",text:editor.value});else{await navigator.clipboard.writeText(editor.value);tell("Share option nahi mila—code copy kar diya.")}}catch(e){if(e.name!=="AbortError")tell("Share nahi ho saka. Copy ya download use karein.")}};
+    document.getElementById("driveBtn").onclick=async()=>{if(!editor.value)return tell("Drive par bhejne ke liye pehle code paste karein.");const token=prompt("Google Drive access token (optional). Khali chhorne par file download hogi:");if(!token){download();return}const name=prompt("Drive file name:","my-code.html");if(!name)return;try{const boundary="aiStudio"+Math.random().toString(16).slice(2),body=`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name})}\r\n--${boundary}\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n${editor.value}\r\n--${boundary}--`,res=await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name",{method:"POST",headers:{Authorization:`Bearer ${token}`,"Content-Type":`multipart/related; boundary=${boundary}`},body}),data=await res.json();if(!res.ok)throw Error(data.error?.message||`HTTP ${res.status}`);tell(`Drive par save ho gaya: ${data.name||name}`)}catch(e){tell(`Drive save fail: ${e.message}`)}};
+    document.getElementById("clearBtn").onclick=()=>{if(!editor.value||confirm("Editor ka code clear karna hai?")){editor.value="";render();editor.focus()}};document.getElementById("refreshBtn").onclick=render;document.getElementById("fullScreenBtn").onclick=async()=>{const el=document.getElementById("previewSection");try{if(!document.fullscreenElement)await el.requestFullscreen();else await document.exitFullscreen()}catch(_){el.scrollIntoView({behavior:"smooth"});tell("Full-screen available nahi; preview tak scroll kiya.")}};
+    editor.addEventListener("input",render);modeSelect.addEventListener("change",render);editor.addEventListener("keydown",e=>{if(e.key==="Tab"){e.preventDefault();editor.setRangeText("  ",editor.selectionStart,editor.selectionEnd,"end");render()}});try{editor.value=localStorage.getItem(KEY)||""}catch(_){}render();
+  })();
   </script>
 </body>
 </html>
