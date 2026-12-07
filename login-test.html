@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a33">
+  <title>AI Studio — Demo Login</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#172033;background:linear-gradient(135deg,#dbeafe,#ede9fe)}
+    .login-card{width:min(100%,410px);padding:32px;border:1px solid #ffffffb3;border-radius:22px;background:#fff;box-shadow:0 24px 70px #26375a24}
+    .brand{display:flex;align-items:center;gap:12px;margin-bottom:28px;color:#172033;font-size:19px;font-weight:800}
+    .logo{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(135deg,#38bdf8,#6366f1);color:white;font-weight:900}
+    h1{margin:0 0 7px;font-size:28px;letter-spacing:-.03em}
+    .sub{margin:0 0 24px;color:#64748b}
+    label{display:block;margin:16px 0 7px;font-size:14px;font-weight:700}
+    input{width:100%;padding:12px 13px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#172033;font:inherit}
+    input:focus{outline:3px solid #93c5fd;border-color:#2563eb}
+    button{width:100%;margin-top:22px;padding:13px;border:0;border-radius:10px;background:#2563eb;color:#fff;font:inherit;font-weight:750;cursor:pointer}
+    button:hover{background:#1d4ed8}
+    #message{min-height:24px;margin:14px 0 0;font-size:14px;font-weight:650}
+    .demo{margin-top:20px;padding:13px;border-radius:10px;background:#eff6ff;color:#334155;font-size:13px;line-height:1.6}
+    .demo strong{color:#1e3a8a}
+    .notice{margin:16px 0 0;color:#64748b;text-align:center;font-size:11px}
+  </style>
+</head>
+<body>
+  <main class="login-card">
+    <div class="brand"><span class="logo">&lt;/&gt;</span><span>AI Studio</span></div>
+    <h1>Welcome back</h1>
+    <p class="sub">Demo login page for testing the editor and live preview.</p>
+    <form id="loginForm">
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" placeholder="Enter username" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter password" required>
+      <button type="submit">Sign in</button>
+      <p id="message" role="status" aria-live="polite"></p>
+    </form>
+    <div class="demo"><strong>Test account</strong><br>Username: <code>demo</code><br>Password: <code>demo123</code></div>
+    <p class="notice">Demo only — this page does not authenticate users or send/store credentials.</p>
+  </main>
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const message = document.getElementById('message');
+      if (username === 'demo' && password === 'demo123') {
+        message.textContent = 'Demo login successful. Welcome!';
+        message.style.color = '#047857';
+      } else {
+        message.textContent = 'Incorrect demo username or password.';
+        message.style.color = '#dc2626';
+      }
+    });
+  </script>
+</body>
+</html>
